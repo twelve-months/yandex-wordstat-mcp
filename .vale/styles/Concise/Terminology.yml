@@ -1,0 +1,9 @@
+extends: substitution
+message: "Use '%s' instead of '%s' for consistent terminology."
+level: error
+ignorecase: false
+swap:
+  yandex wordstat: Yandex Wordstat
+  yandex cloud: Yandex Cloud
+  sqlite: SQLite
+  rfc3339: RFC3339

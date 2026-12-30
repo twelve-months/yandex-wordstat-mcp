@@ -1,0 +1,27 @@
+[files]
+extend-exclude = ["target/", ".git/", ".vale/", "Cargo.lock"]
+
+[default.extend-words]
+wordstat = "wordstat"
+topRequests = "topRequests"
+getRegionsTree = "getRegionsTree"
+rusqlite = "rusqlite"
+schemars = "schemars"
+rmcp = "rmcp"
+serde = "serde"
+nextest = "nextest"
+rumdl = "rumdl"
+lychee = "lychee"
+gitleaks = "gitleaks"
+taplo = "taplo"
+machete = "machete"
+kopecks = "kopecks"
+yoy = "yoy"
+ot = "ot"
+ba = "ba"
+na = "na"
+po = "po"
+iz = "iz"
+"заказ" = "заказ"
+"авто" = "авто"
+"купить" = "купить"

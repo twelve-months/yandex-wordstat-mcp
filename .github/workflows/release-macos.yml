@@ -1,0 +1,43 @@
+name: Release macOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (e.g. v0.1.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: dtolnay/rust-toolchain@1.101.0
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - name: Build macOS release binaries
+        run: |
+          cargo build --release --locked --target aarch64-apple-darwin
+          cargo build --release --locked --target x86_64-apple-darwin
+      - name: Package macOS tarballs and update SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          mkdir -p dist
+          tar -C target/aarch64-apple-darwin/release \
+            -czf "dist/wordstat-${TAG}-aarch64-apple-darwin.tar.gz" wordstat
+          tar -C target/x86_64-apple-darwin/release \
+            -czf "dist/wordstat-${TAG}-x86_64-apple-darwin.tar.gz" wordstat
+          gh release download "$TAG" -p "wordstat-${TAG}-*linux*.tar.gz" -D dist
+          (cd dist && sha256sum wordstat-*.tar.gz > SHA256SUMS.txt)
+          gh release upload "$TAG" --clobber \
+            "dist/wordstat-${TAG}-aarch64-apple-darwin.tar.gz" \
+            "dist/wordstat-${TAG}-x86_64-apple-darwin.tar.gz" \
+            dist/SHA256SUMS.txt

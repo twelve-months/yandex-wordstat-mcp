@@ -1,0 +1,72 @@
+[tools]
+rust = "1.101.0"
+rumdl = "0.4.4"
+typos = "1.53.0"
+"github:errata-ai/vale" = "3.25.1"
+lychee = "0.24.2"
+taplo = "0.10.0"
+yamllint = "1.38.0"
+shellcheck = "0.12.0"
+gitleaks = "8.30.1"
+cargo-nextest = "0.9.154"
+"aqua:taiki-e/cargo-llvm-cov" = "0.9.4"
+cargo-deny = "0.22.3"
+"aqua:bnjbvr/cargo-machete" = "0.10.1"
+
+[tasks.fmt]
+description = "Check Rust formatting"
+run = "cargo fmt --all -- --check"
+
+[tasks.clippy]
+description = "Run Clippy with warnings denied"
+run = "cargo clippy --all-targets --all-features -- -D warnings"
+
+[tasks.deny]
+description = "Audit crate advisories, licenses, bans, and sources"
+run = "cargo deny check"
+
+[tasks.machete]
+description = "Check for unused Cargo dependencies"
+run = "cargo machete"
+
+[tasks.test]
+description = "Run unit, integration, and doc tests"
+run = "cargo nextest run && cargo test --doc"
+
+[tasks.cov]
+description = "Enforce >=95% line coverage"
+run = "cargo llvm-cov nextest --lcov --output-path target/lcov.info --fail-under-lines 95"
+
+[tasks."lint:prose"]
+description = "Lint Markdown, spelling, prose style, and links"
+run = """
+rumdl check README.md SKILL.md CONTRIBUTING.md SECURITY.md AGENTS.md && \
+typos && \
+vale README.md SKILL.md CONTRIBUTING.md SECURITY.md AGENTS.md && \
+lychee --offline README.md SKILL.md CONTRIBUTING.md SECURITY.md AGENTS.md
+"""
+
+[tasks."lint:config"]
+description = "Validate TOML, YAML, and shell scripts"
+run = "taplo lint && yamllint . && shellcheck .githooks/pre-commit"
+
+[tasks."lint:secrets"]
+description = "Scan workspace for leaked secrets"
+run = "gitleaks dir --no-banner ."
+
+[tasks.hooks]
+description = "Activate repository git hooks locally"
+run = "git config --local core.hooksPath .githooks && chmod +x .githooks/pre-commit"
+
+[tasks.build]
+description = "Build optimized release binary"
+run = "cargo build --release"
+
+[tasks.install]
+description = "Install or update wordstat binary in ~/.cargo/bin"
+run = "cargo install --path . --force"
+
+[tasks.check]
+description = "Run all code, security, coverage, config, and prose checks"
+depends = ["fmt", "clippy", "deny", "machete", "lint:config", "lint:prose", "lint:secrets", "cov"]
+run = "cargo test --doc"

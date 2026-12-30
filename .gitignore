@@ -1,0 +1,12 @@
+/target
+/.cargo-home
+/.rumdl_cache
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.profraw
+*.lcov
+.env
+.env.*
+!.env.example
+.DS_Store

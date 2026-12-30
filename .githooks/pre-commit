@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+run_tool() {
+  if command -v mise >/dev/null 2>&1; then
+    mise exec -- "$@"
+  else
+    "$@"
+  fi
+}
+
+run_tool gitleaks dir --no-banner .
+run_tool cargo fmt --all -- --check
+run_tool rumdl check README.md SKILL.md CONTRIBUTING.md SECURITY.md AGENTS.md
+run_tool taplo lint

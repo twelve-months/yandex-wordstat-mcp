@@ -1,0 +1,18 @@
+extends: existence
+message: "Avoid vague filler word '%s' for concise technical prose."
+level: warning
+ignorecase: true
+tokens:
+  - simply
+  - basically
+  - obviously
+  - actually
+  - literally
+  - extremely
+  - very easy
+  - seamless
+  - seamlessly
+  - leverage
+  - utilize
+  - in order to
+  - please note that

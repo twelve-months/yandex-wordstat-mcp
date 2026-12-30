@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    strategy:
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.101.0
+        with:
+          targets: ${{ matrix.target }}
+      - name: Build release binary
+        run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Package tarball
+        run: |
+          tar -C target/${{ matrix.target }}/release \
+            -czf wordstat-${{ github.ref_name }}-${{ matrix.target }}.tar.gz wordstat
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-${{ matrix.target }}
+          path: wordstat-*.tar.gz
+
+  publish:
+    needs: [build-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Generate checksums
+        run: |
+          cd artifacts
+          sha256sum wordstat-*.tar.gz > SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v3
+        with:
+          name: "${{ github.ref_name }}"
+          body: |
+            ## yandex-wordstat-mcp ${{ github.ref_name }}
+
+            Нативный Rust CLI и MCP-сервер для Яндекс Вордстата (Yandex Cloud Search API v2).
+
+            ### Что входит в релиз
+            - Все 4 метода Search API v2 (`topRequests`, `dynamics`, `regions` с `devices`, `getRegionsTree`).
+            - Защищённый `raw_request` (origin-guard и префикс `/v2/wordstat/`).
+            - Локальный SQLite WAL кэш ответов/регионов и контроль бюджета в копейках.
+            - Аналитика: интент, шум, адресуемый спрос, минус-слова, кластеризация, сезонность/YoY, отчёты.
+            - 10 MCP-инструментов, 4 промпта, 2 ресурса и CLI с 7 форматами вывода.
+
+            ### Установка и обновление через `mise`
+            ```bash
+            mise use -g github:twelve-months/yandex-wordstat-mcp@latest
+            ```
+          files: artifacts/*
