@@ -40,10 +40,10 @@ run = "cargo llvm-cov nextest --lcov --output-path target/lcov.info --fail-under
 [tasks."lint:prose"]
 description = "Lint Markdown, spelling, prose style, and links"
 run = """
-rumdl check README.md SKILL.md CONTRIBUTING.md SECURITY.md AGENTS.md && \
+rumdl check README.md README.en.md SKILL.md CONTRIBUTING.md SECURITY.md AGENTS.md && \
 typos && \
-vale README.md SKILL.md CONTRIBUTING.md SECURITY.md AGENTS.md && \
-lychee --offline README.md SKILL.md CONTRIBUTING.md SECURITY.md AGENTS.md
+vale README.md README.en.md SKILL.md CONTRIBUTING.md SECURITY.md AGENTS.md && \
+lychee --offline README.md README.en.md SKILL.md CONTRIBUTING.md SECURITY.md AGENTS.md
 """
 
 [tasks."lint:config"]
@@ -61,6 +61,10 @@ run = "git config --local core.hooksPath .githooks && chmod +x .githooks/pre-com
 [tasks.build]
 description = "Build optimized release binary"
 run = "cargo build --release"
+
+[tasks."site:build"]
+description = "Build bilingual GitHub Pages bundle into _site"
+run = "python3 scripts/build_site.py --out _site"
 
 [tasks.install]
 description = "Install or update wordstat binary in ~/.cargo/bin"

@@ -39,6 +39,16 @@ pub fn list_prompts() -> Value {
                 ]
             },
             {
+                "name": "competitor_compare",
+                "title": "Сравнение брендов и фраз (Share of Search)",
+                "description": "Сравнение 2–20 фраз или конкурентов: доли спроса, годовая динамика YoY и график Mermaid.",
+                "arguments": [
+                    { "name": "phrases", "description": "Список фраз или брендов через запятую", "required": true },
+                    { "name": "region", "description": "Город или регион (по умолчанию все)", "required": false },
+                    { "name": "months", "description": "Глубина истории в месяцах (по умолчанию 12)", "required": false }
+                ]
+            },
+            {
                 "name": "regional_expansion",
                 "title": "Оценка спроса по регионам",
                 "description": "Поиск регионов с высоким спросом и высоким affinityIndex (>100%).",
@@ -60,6 +70,31 @@ pub fn get_prompt(name: &str, args: Option<&Map<String, Value>>) -> Result<Value
             .filter(|s| !s.is_empty())
             .map(str::to_owned)
     };
+
+    if name == "competitor_compare" {
+        let list = arg("phrases").or_else(|| arg("phrase")).ok_or_else(|| {
+            WordstatError::Validation(
+                "Промпт 'competitor_compare' требует непустой аргумент phrases".to_owned(),
+            )
+        })?;
+        let region = arg("region").unwrap_or_else(|| "вся выдача".to_owned());
+        let months = arg("months").unwrap_or_else(|| "12".to_owned());
+        return Ok(json!({
+            "description": "Сравнение фраз и брендов (Share of Search)",
+            "messages": [{
+                "role": "user",
+                "content": {
+                    "type": "text",
+                    "text": format!(
+                        "Сравни спрос по списку «{list}» (регион: {region}, период: {months}м).\n\
+                         1. Разбей список на массив строк и при заданном регионе найди ID через `find_region`.\n\
+                         2. Вызови `compare_phrases` с `includeDynamics=true`, `months={months}`.\n\
+                         3. Покажи таблицу Share of Search (%), лидера, самый растущий запрос по YoY и график."
+                    )
+                }
+            }]
+        }));
+    }
 
     let phrase = arg("phrase").ok_or_else(|| {
         WordstatError::Validation(format!("Промпт '{name}' требует непустой аргумент phrase"))
@@ -145,21 +180,27 @@ mod tests {
     fn lists_and_renders_all_prompts() {
         let list = list_prompts();
         let prompts = list["prompts"].as_array().expect("prompts");
-        assert_eq!(prompts.len(), 4);
+        assert_eq!(prompts.len(), 5);
 
         let mut args = Map::new();
         args.insert("phrase".into(), Value::String("ремонт кофемашин".into()));
+        args.insert("phrases".into(), Value::String("DeLonghi, Jura".into()));
         args.insert("region".into(), Value::String("Москва".into()));
 
         for name in [
             "consult_demand",
             "semantic_core",
             "seasonality_audit",
+            "competitor_compare",
             "regional_expansion",
         ] {
             let res = get_prompt(name, Some(&args)).expect("prompt");
             let text = res["messages"][0]["content"]["text"].as_str().expect("txt");
-            assert!(text.contains("ремонт кофемашин"));
+            if name == "competitor_compare" {
+                assert!(text.contains("DeLonghi, Jura"));
+            } else {
+                assert!(text.contains("ремонт кофемашин"));
+            }
         }
 
         assert!(get_prompt("consult_demand", None).is_err());

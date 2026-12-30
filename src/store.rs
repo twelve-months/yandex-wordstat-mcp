@@ -149,6 +149,21 @@ impl StateStore {
         hex_lower(&digest)
     }
 
+    /// Returns true if a non-expired response exists in `response_cache` without mutating rows.
+    pub fn cache_has_fresh(&self, key: &str) -> Result<bool, WordstatError> {
+        let now = self.clock.now_millis();
+        let conn = self.lock_conn()?;
+        let fresh: Option<i64> = conn
+            .query_row(
+                "SELECT 1 FROM response_cache WHERE cache_key = ?1 AND expires_at_ms > ?2",
+                params![key, now],
+                |r| r.get(0),
+            )
+            .optional()
+            .map_err(storage_err)?;
+        Ok(fresh.is_some())
+    }
+
     /// Fetches a non-expired cached JSON response, lazily pruning expired entries.
     pub fn cache_get(&self, key: &str) -> Result<Option<String>, WordstatError> {
         let now = self.clock.now_millis();
@@ -521,8 +536,11 @@ mod tests {
             store.cache_get("k1").expect("get1").as_deref(),
             Some("{\"ok\":1}")
         );
+        assert!(store.cache_has_fresh("k1").expect("fresh1"));
+        assert!(!store.cache_has_fresh("missing").expect("fresh missing"));
 
         clock.0.fetch_add(20_000, Ordering::SeqCst);
+        assert!(!store.cache_has_fresh("k1").expect("expired fresh"));
         let stats = store.cache_stats().expect("stats");
         assert_eq!(stats.total_entries, 2);
         assert_eq!(stats.active_entries, 1);

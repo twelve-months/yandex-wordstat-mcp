@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://twelve-months.github.io/yandex-wordstat-mcp/sitemap.xml

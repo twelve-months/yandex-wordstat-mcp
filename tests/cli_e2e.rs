@@ -41,7 +41,9 @@ async fn cli_subcommands_formats_persistence_and_exit_codes() {
                 { "phrase": "купить кофе", "count": "250" },
                 { "phrase": "кофе бесплатно", "count": "50" }
             ],
-            "associations": []
+            "associations": [
+                { "phrase": "турка для кофе", "count": "80" }
+            ]
         })))
         .mount(&server)
         .await;
@@ -311,11 +313,64 @@ async fn cli_subcommands_formats_persistence_and_exit_codes() {
         .assert()
         .success();
     wordstat_cmd(&server.uri(), &db)
-        .args(["budget", "--all-folders"])
+        .args(["budget", "--all-folders", "--format", "table"])
+        .assert()
+        .success();
+    let doc_tbl = wordstat_cmd(&server.uri(), &db)
+        .args(["doctor", "--live", "--format", "table", "--color", "never"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let doc_tbl_str = String::from_utf8_lossy(&doc_tbl);
+    assert!(doc_tbl_str.contains('╭'));
+    assert!(!doc_tbl_str.contains("\x1b["));
+
+    let top_color_out = wordstat_cmd(&server.uri(), &db)
+        .args([
+            "top",
+            "купить кофе",
+            "--format",
+            "table",
+            "--color",
+            "always",
+        ])
+        .assert()
+        .success()
+        .get_output()
+        .clone();
+    assert!(String::from_utf8_lossy(&top_color_out.stdout).contains("\x1b["));
+    assert!(String::from_utf8_lossy(&top_color_out.stdout).contains('╭'));
+    assert!(String::from_utf8_lossy(&top_color_out.stderr).contains("\x1b["));
+
+    wordstat_cmd(&server.uri(), &db)
+        .args(["top", "купить кофе", "--raw", "--format", "table"])
         .assert()
         .success();
     wordstat_cmd(&server.uri(), &db)
-        .args(["doctor"])
+        .args([
+            "dynamics",
+            "кофе",
+            "--from",
+            "2026-01-01",
+            "--to",
+            "2026-02-28",
+            "--format",
+            "table",
+        ])
+        .assert()
+        .success();
+    wordstat_cmd(&server.uri(), &db)
+        .args(["regions", "кофе", "--mode", "cities", "--format", "table"])
+        .assert()
+        .success();
+    wordstat_cmd(&server.uri(), &db)
+        .args(["cache", "stats", "--format", "table"])
+        .assert()
+        .success();
+    wordstat_cmd(&server.uri(), &db)
+        .args(["region", "find", "Мос", "--format", "table"])
         .assert()
         .success();
     wordstat_cmd(&server.uri(), &db)
@@ -400,4 +455,290 @@ async fn cli_subcommands_formats_persistence_and_exit_codes() {
         ])
         .assert()
         .code(2);
+
+    // 11. New visual charts, exact tiers, device split, compare, export + BOM, dry-run, bilingual help
+    let dyn_tbl = wordstat_cmd(&server.uri(), &db)
+        .args([
+            "dynamics",
+            "кофе",
+            "--from",
+            "2026-01-01",
+            "--to",
+            "2026-02-28",
+            "--format",
+            "table",
+            "--color",
+            "never",
+        ])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let dyn_tbl_s = String::from_utf8_lossy(&dyn_tbl);
+    assert!(dyn_tbl_str_has_chart(&dyn_tbl_s));
+
+    let rep_full_tbl = wordstat_cmd(&server.uri(), &db)
+        .args([
+            "report",
+            "купить кофе",
+            "--exact-check",
+            "--devices-split",
+            "--format",
+            "table",
+            "--color",
+            "never",
+        ])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let rep_full_s = String::from_utf8_lossy(&rep_full_tbl);
+    assert!(rep_full_s.contains("Точная частотность"));
+    assert!(rep_full_s.contains("Смартфоны / Десктоп"));
+    assert!(dyn_tbl_str_has_chart(&rep_full_s));
+
+    let rep_full_md = wordstat_cmd(&server.uri(), &db)
+        .args([
+            "report",
+            "купить кофе",
+            "--exact-check",
+            "--devices-split",
+            "--format",
+            "markdown",
+        ])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let rep_md_s = String::from_utf8_lossy(&rep_full_md);
+    assert!(rep_md_s.contains("```mermaid"));
+    assert!(rep_md_s.contains("xychart-beta"));
+    assert!(rep_md_s.contains("Смежный спрос и точки допродажи"));
+
+    let cmp_tbl = wordstat_cmd(&server.uri(), &db)
+        .args([
+            "compare",
+            "купить кофе",
+            "чай",
+            "--with-dynamics",
+            "--with-exact",
+            "--format",
+            "table",
+            "--color",
+            "never",
+        ])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    assert!(String::from_utf8_lossy(&cmp_tbl).contains("Сравнение спроса"));
+
+    let cmp_md = wordstat_cmd(&server.uri(), &db)
+        .args(["compare", "купить кофе", "чай", "--format", "markdown"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let cmp_md_s = String::from_utf8_lossy(&cmp_md);
+    assert!(cmp_md_s.contains("Share of Search"));
+    assert!(cmp_md_s.contains("xychart-beta"));
+
+    wordstat_cmd(&server.uri(), &db)
+        .args(["compare", "одна фраза"])
+        .assert()
+        .code(2);
+
+    wordstat_cmd(&server.uri(), &db)
+        .args([
+            "exact",
+            "купить кофе",
+            "--format",
+            "table",
+            "--color",
+            "never",
+        ])
+        .assert()
+        .success();
+
+    wordstat_cmd(&server.uri(), &db)
+        .args([
+            "devices",
+            "купить кофе",
+            "--format",
+            "table",
+            "--color",
+            "never",
+        ])
+        .assert()
+        .success();
+
+    let dry_out = wordstat_cmd(&server.uri(), &db)
+        .args(["--dry-run", "top", "уникальная некешированная фраза"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let dry_json: Value = serde_json::from_slice(&dry_out).expect("dry json");
+    assert_eq!(dry_json["totalRequests"], 1);
+    assert_eq!(dry_json["apiCalls"], 1);
+    assert_eq!(dry_json["cacheHits"], 0);
+
+    for dry_args in [
+        vec![
+            "--dry-run",
+            "dynamics",
+            "кофе",
+            "--from",
+            "2026-01-01",
+            "--to",
+            "2026-02-28",
+        ],
+        vec!["--dry-run", "regions", "кофе"],
+        vec![
+            "--dry-run",
+            "compare",
+            "кофе",
+            "чай",
+            "--with-dynamics",
+            "--with-exact",
+        ],
+        vec!["--dry-run", "exact", "купить кофе"],
+        vec!["--dry-run", "devices", "купить кофе"],
+        vec!["--dry-run", "export", "купить кофе"],
+        vec![
+            "--dry-run",
+            "report",
+            "купить кофе",
+            "--exact-check",
+            "--devices-split",
+            "--format",
+            "table",
+        ],
+    ] {
+        wordstat_cmd(&server.uri(), &db)
+            .args(&dry_args)
+            .assert()
+            .success();
+    }
+
+    wordstat_cmd(&server.uri(), &db)
+        .args(["--dry-run", "export", "--from-file"])
+        .arg(json_file.path())
+        .assert()
+        .success();
+
+    let dry_warn_hour = wordstat_cmd(&server.uri(), &db)
+        .env("WORDSTAT_MAX_COST_RUB_PER_HOUR", "0.01")
+        .env("WORDSTAT_MAX_COST_RUB_PER_DAY", "50")
+        .args([
+            "--dry-run",
+            "compare",
+            "уникальный бренд один",
+            "уникальный бренд два",
+            "--format",
+            "table",
+        ])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    assert!(String::from_utf8_lossy(&dry_warn_hour).contains("часовой лимит"));
+
+    let dry_warn_day = wordstat_cmd(&server.uri(), &db)
+        .env("WORDSTAT_MAX_COST_RUB_PER_HOUR", "0.01")
+        .env("WORDSTAT_MAX_COST_RUB_PER_DAY", "0.01")
+        .args([
+            "--dry-run",
+            "compare",
+            "уникальный бренд один",
+            "уникальный бренд два",
+        ])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let dry_warn_json: Value = serde_json::from_slice(&dry_warn_day).expect("dry warn day");
+    assert_eq!(dry_warn_json["withinBudget"], false);
+    assert!(dry_warn_json["budgetWarning"].is_string());
+
+    let bom_csv = wordstat_cmd(&server.uri(), &db)
+        .args(["--bom", "top", "купить кофе", "--format", "csv"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    assert!(bom_csv.starts_with(b"\xEF\xBB\xBF"));
+
+    let out_csv = tmp.path().join("exports").join("direct.csv");
+    let out_minus = tmp.path().join("exports").join("minus.txt");
+    wordstat_cmd(&server.uri(), &db)
+        .args(["export", "купить кофе", "--out"])
+        .arg(&out_csv)
+        .arg("--minus-out")
+        .arg(&out_minus)
+        .args(["--format", "table", "--color", "never"])
+        .assert()
+        .success();
+    let exported_bytes = std::fs::read(&out_csv).expect("read csv");
+    assert!(exported_bytes.starts_with(b"\xEF\xBB\xBF"));
+    let exported_minus = std::fs::read_to_string(&out_minus).expect("read minus");
+    assert!(exported_minus.contains("-бесплатно"));
+
+    wordstat_cmd(&server.uri(), &db)
+        .args(["export", "--from-file"])
+        .arg(json_file.path())
+        .args(["--bom", "--format", "csv"])
+        .assert()
+        .success();
+
+    // 12. Bilingual --help via binary process
+    let help_ru = assert_cmd::cargo::cargo_bin_cmd!("wordstat")
+        .args(["--help"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    assert!(String::from_utf8_lossy(&help_ru).contains("Быстрый нативный CLI"));
+
+    let help_en = assert_cmd::cargo::cargo_bin_cmd!("wordstat")
+        .args(["--lang", "en", "--help"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    assert!(String::from_utf8_lossy(&help_en).contains("Fast native CLI and MCP server"));
+
+    let help_en_eq = assert_cmd::cargo::cargo_bin_cmd!("wordstat")
+        .args(["--lang=en", "--help"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    assert!(String::from_utf8_lossy(&help_en_eq).contains("Fast native CLI and MCP server"));
+
+    let help_en_env = assert_cmd::cargo::cargo_bin_cmd!("wordstat")
+        .env("WORDSTAT_LANG", "en")
+        .args(["--help"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    assert!(String::from_utf8_lossy(&help_en_env).contains("Fast native CLI and MCP server"));
+}
+
+fn dyn_tbl_str_has_chart(s: &str) -> bool {
+    s.contains('╭') && (s.contains('┤') || s.contains('┼') || s.contains('╰'))
 }

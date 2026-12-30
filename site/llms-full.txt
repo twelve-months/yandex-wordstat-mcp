@@ -1,0 +1,37 @@
+# yandex-wordstat-mcp (`wordstat`) — Full Reference
+
+> Fast native Rust CLI (`wordstat`) and stdio MCP server for Yandex Wordstat (Yandex Cloud Search API v2). Built for speed (8.0 ms cold startup, 12.1 MB peak RSS), exact cost safety (SQLite WAL cache + atomic kopeck ledger), and readable terminal and chat visualizations.
+
+Current version: v0.1.0
+License: MIT
+Website: https://twelve-months.github.io/yandex-wordstat-mcp/
+Repository: https://github.com/twelve-months/yandex-wordstat-mcp
+
+## CLI Subcommands (`wordstat --help` / `--lang en`)
+- `top` — popular and associated queries with intent classification (`transactional`, `commercial`, `informational`, `navigational`, `noise`) and negative keywords (`-word`), plus `--stdin` / `--file` batching.
+- `dynamics` — period dynamics (`daily`, `weekly`, `monthly`) with automatic calendar alignment, seasonality ratio, YoY change, sparklines, and multi-line terminal chart (`rasciigraph`).
+- `regions` — regional and city demand distribution enriched with Russian names and `affinityIndex`.
+- `region find|tree|children|refresh` — free local lookup (`0 ₽`, `ё -> е` normalization) over Yandex's region hierarchy.
+- `cluster` — zero-cost local ad-group clustering by dominant modifiers (`--from-file` offline supported).
+- `report` — consulting report (`--exact-check`, `--devices-split`) outputting Markdown + Mermaid `xychart-beta` charts or terminal KPI/curve tables.
+- `compare` — 2..=20 phrases/brands Share of Search, optional `"!exact"`, and YoY growth comparison.
+- `exact` — Wordstat "матрёшка" checker (`broad` vs `"quoted"` vs `"!exact"` + inflation ratio).
+- `devices` — `desktop` vs `phone` vs `tablet` traffic split (`DEVICE_*`).
+- `export` — Excel & Yandex Direct CSV exporter (`--out`, `--minus-out`, automatic UTF-8 BOM, zero-cost `--from-file`).
+- `operator validate|build` — offline Yandex Wordstat operator (`+`, `!`, `""`, `[]`, `()`, `|`, `-`) validator & builder.
+- `raw`, `cache stats|clear|prune`, `budget`, `doctor`, `completions`, `mcp`.
+
+Global flags: `--format json|pretty|jsonl|csv|tsv|table|markdown`, `--color auto|always|never`, `--lang ru|en`, `--dry-run`, `--bom`, `--no-cache`, `--db <PATH>`, `-q/--quiet`.
+
+## Apple M3 Max Measured Startup & Memory Benchmarks
+- `wordstat` (`twelve-months`, Rust, stdio): `8.0 ms` median cold start, `12.1 MB` peak RSS (`9.7 ms` repeated cached CLI).
+- `977ADAM/yandex-wordstat-mcp-golang` (Go, HTTP): `13.4 ms` median, `16.8 MB` peak RSS.
+- `cododel/yandex-wordstat-mcp` (Bun/TS, stdio): `59.0 ms` median, `52.5 MB` peak RSS.
+- `askads/mcp-yandex-wordstat` (Node v26/TS, stdio): `151.7 ms` median, `82.1 MB` peak RSS.
+- `baltic-tea/yandex-wordstat-mcp` (Python 3.12, stdio): `627.1 ms` median, `107.0 MB` peak RSS.
+- `N1arko/yandex-wordstat-mcp` (Python): fails startup on clean `mcp>=1.0` (`ModuleNotFoundError`).
+
+## Pricing & Safety Guardrails
+- Official Search API v2 cost estimation in integer kopecks: `topRequests` & `dynamics` = 2 kop (`0.02 RUB`), `regions` = 5 kop (`0.05 RUB`), `getRegionsTree` & SQLite cache hits = `0` kop.
+- Optional hourly & daily spend caps (`WORDSTAT_MAX_COST_RUB_PER_HOUR`, `WORDSTAT_MAX_COST_RUB_PER_DAY`) enforced atomically inside SQLite.
+- Zero telemetry, zero automatic retries on billed `5xx` unless `--retry-billed` / `WORDSTAT_RETRY_BILLED=true`, and zero personal data in artifacts.

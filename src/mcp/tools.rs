@@ -11,7 +11,10 @@ use crate::client::{BatchItem, WordstatClient};
 use crate::error::WordstatError;
 use crate::operators::{BuildPhraseInput, PhraseTarget, build_phrase, validate_phrase};
 use crate::regions::{RegionIndex, children_of, trim_tree};
-use crate::report::{DemandReportOptions, build_demand_report, render_report_markdown};
+use crate::report::{
+    CompareOptions, DemandReportOptions, build_compare_report, build_demand_report,
+    fetch_device_split, fetch_frequency_tiers, render_compare_markdown, render_report_markdown,
+};
 use crate::types::{
     Device, DynamicsParams, Period, PhraseCount, RegionMode, RegionsParams, TopRequestsParams,
     parse_region_id_str, parse_region_ids_json,
@@ -193,7 +196,7 @@ pub fn list_tools() -> Value {
             {
                 "name": "demand_report",
                 "title": "Комплексный отчёт по спросу",
-                "description": "Собирает единый консультационный отчёт: топ и адресуемый спрос, минус-слова, кластеры, 24м сезонность/YoY, регионы и рекомендации + точный подсчёт стоимости.",
+                "description": "Собирает единый консультационный отчёт: топ и адресуемый спрос, смежный спрос (associations), минус-слова, кластеры, 24м сезонность/YoY, регионы и Mermaid-графики + опционально матрёшка частотности и сплит устройств.",
                 "annotations": read_only_annotations(true),
                 "inputSchema": {
                     "type": "object",
@@ -206,8 +209,54 @@ pub fn list_tools() -> Value {
                         "numPhrases": { "type": "integer", "minimum": 1, "maximum": 2000, "default": 100, "description": "Глубина топа для анализа и кластеризации." },
                         "includeDynamics": { "type": "boolean", "default": true, "description": "Включить историю сезонности." },
                         "includeRegions": { "type": "boolean", "default": true, "description": "Включить региональное распределение." },
+                        "includeExact": { "type": "boolean", "default": false, "description": "Добавить срез базовая / фразовая / !точная (+0.04 ₽ без кэша)." },
+                        "includeDevices": { "type": "boolean", "default": false, "description": "Добавить сплит desktop / phone / tablet (+0.06 ₽ без кэша)." },
                         "months": { "type": "integer", "minimum": 1, "maximum": 36, "default": 24, "description": "Число месяцев истории (по умолчанию 24)." },
                         "excludeTokens": { "type": "array", "items": { "type": "string" }, "description": "Дополнительные минус-слова для расчёта адресуемого спроса." },
+                        "noCache": { "type": "boolean", "default": false }
+                    }
+                }
+            },
+            {
+                "name": "compare_phrases",
+                "title": "Сравнение фраз и брендов (Share of Search)",
+                "description": "Сравнивает 2–20 фраз или конкурентов: Share of Search (%), лидер спроса, опционально YoY-динамика и точная частотность \"!\" + Mermaid-график.",
+                "annotations": read_only_annotations(true),
+                "inputSchema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["phrases"],
+                    "properties": {
+                        "phrases": {
+                            "type": "array",
+                            "minItems": 2,
+                            "maxItems": 20,
+                            "items": { "type": "string", "minLength": 1, "maxLength": 400 },
+                            "description": "От 2 до 20 фраз или названий брендов для сравнения."
+                        },
+                        "regionIds": region_ids_schema(),
+                        "devices": devices_schema(),
+                        "includeDynamics": { "type": "boolean", "default": false, "description": "Запросить помесячную историю и посчитать YoY-тренд." },
+                        "months": { "type": "integer", "minimum": 1, "maximum": 36, "default": 12, "description": "Глубина истории для YoY (по умолчанию 12)." },
+                        "includeExact": { "type": "boolean", "default": false, "description": "Дополнительно сравнить по точной словоформе \"!\"." },
+                        "noCache": { "type": "boolean", "default": false }
+                    }
+                }
+            },
+            {
+                "name": "exact_demand",
+                "title": "Матрёшка частотности и сплит устройств",
+                "description": "Проверяет раздутие спроса (базовая vs \"фразовая\" vs \"!точная\") и опционально снимает распределение по устройствам (desktop / phone / tablet).",
+                "annotations": read_only_annotations(true),
+                "inputSchema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["phrase"],
+                    "properties": {
+                        "phrase": { "type": "string", "minLength": 1, "maxLength": 400, "description": "Поисковая фраза для проверки срезов." },
+                        "regionIds": region_ids_schema(),
+                        "devices": devices_schema(),
+                        "includeDevices": { "type": "boolean", "default": false, "description": "Также снять сплит desktop / phone / tablet." },
                         "noCache": { "type": "boolean", "default": false }
                     }
                 }
@@ -285,6 +334,8 @@ pub async fn call_tool(client: &WordstatClient, name: &str, args: Value) -> Resu
         "region_tree" => handle_region_tree(client, &map).await,
         "cluster_phrases" => handle_cluster_phrases(client, &map).await,
         "demand_report" => handle_demand_report(client, &map).await,
+        "compare_phrases" => handle_compare_phrases(client, &map).await,
+        "exact_demand" => handle_exact_demand(client, &map).await,
         "validate_phrase" => handle_validate_phrase(&map),
         "raw_request" => handle_raw_request(client, &map).await,
         "service_status" => handle_service_status(client),
@@ -739,6 +790,8 @@ async fn handle_demand_report(
         num_phrases: opt_u16(args, "numPhrases", 100, 1, 2000)?,
         include_dynamics: opt_bool(args, "includeDynamics", true)?,
         include_regions: opt_bool(args, "includeRegions", true)?,
+        include_exact: opt_bool(args, "includeExact", false)?,
+        include_devices: opt_bool(args, "includeDevices", false)?,
         months: opt_u16(args, "months", 24, 1, 36)?,
         exclude_tokens: opt_string_list(args, "excludeTokens")?,
         no_cache: opt_bool(args, "noCache", false)?,
@@ -752,6 +805,73 @@ async fn handle_demand_report(
         obj.insert("budget".into(), budget_snapshot(client));
     }
     Ok((markdown, structured))
+}
+
+async fn handle_compare_phrases(
+    client: &WordstatClient,
+    args: &Map<String, Value>,
+) -> Result<(String, Value), WordstatError> {
+    let phrases = extract_phrases(args)?;
+    let opts = CompareOptions {
+        phrases,
+        region_ids: opt_region_ids(args, "regionIds")?,
+        devices: opt_devices(args, "devices")?,
+        include_dynamics: opt_bool(args, "includeDynamics", false)?,
+        months: opt_u16(args, "months", 12, 1, 36)?,
+        include_exact: opt_bool(args, "includeExact", false)?,
+        no_cache: opt_bool(args, "noCache", false)?,
+    };
+    let report = build_compare_report(client, &opts).await?;
+    let markdown = render_compare_markdown(&report);
+    let mut structured =
+        serde_json::to_value(&report).map_err(|e| WordstatError::Transport(e.to_string()))?;
+    if let Some(obj) = structured.as_object_mut() {
+        obj.insert("budget".into(), budget_snapshot(client));
+    }
+    Ok((markdown, structured))
+}
+
+async fn handle_exact_demand(
+    client: &WordstatClient,
+    args: &Map<String, Value>,
+) -> Result<(String, Value), WordstatError> {
+    let phrase = opt_str(args, "phrase")
+        .filter(|s| !s.trim().is_empty())
+        .ok_or_else(|| WordstatError::Validation("phrase обязателен".to_owned()))?
+        .to_owned();
+    let region_ids = opt_region_ids(args, "regionIds")?;
+    let devices = opt_devices(args, "devices")?;
+    let include_devices = opt_bool(args, "includeDevices", false)?;
+    let no_cache = opt_bool(args, "noCache", false)?;
+
+    let (tiers, mut steps) =
+        fetch_frequency_tiers(client, &phrase, &region_ids, &devices, no_cache).await?;
+    let device_split = if include_devices {
+        let (split, dev_steps) = fetch_device_split(client, &phrase, &region_ids, no_cache).await?;
+        steps.extend(dev_steps);
+        Some(split)
+    } else {
+        None
+    };
+
+    let api_calls: u32 = steps.iter().map(|b| b.api_calls).sum();
+    let cache_hits: u32 = steps.iter().filter(|b| b.cached).count() as u32;
+    let total_cost_kopecks: i64 = steps.iter().map(|b| b.cost_kopecks).sum();
+    let structured = json!({
+        "frequencyTiers": tiers,
+        "deviceSplit": device_split,
+        "billing": {
+            "apiCalls": api_calls,
+            "cacheHits": cache_hits,
+            "totalCostKopecks": total_cost_kopecks,
+            "totalCostRub": total_cost_kopecks as f64 / 100.0,
+            "steps": steps,
+        },
+        "budget": budget_snapshot(client),
+    });
+    let text =
+        serde_json::to_string(&structured).map_err(|e| WordstatError::Transport(e.to_string()))?;
+    Ok((text, structured))
 }
 
 fn handle_validate_phrase(args: &Map<String, Value>) -> Result<(String, Value), WordstatError> {
@@ -1000,7 +1120,7 @@ mod tests {
     fn all_tool_schemas_are_flat_inlined_and_annotated() {
         let payload = list_tools();
         let tools = payload["tools"].as_array().expect("tools array");
-        assert_eq!(tools.len(), 10);
+        assert_eq!(tools.len(), 12);
 
         for tool in tools {
             let name = tool["name"].as_str().expect("name");
@@ -1074,6 +1194,9 @@ mod tests {
             ("cluster_phrases", json!({})),
             ("cluster_phrases", json!({"items": "bad"})),
             ("demand_report", json!({})),
+            ("compare_phrases", json!({})),
+            ("compare_phrases", json!({"phrases": ["одна"]})),
+            ("exact_demand", json!({})),
             ("validate_phrase", json!({})),
             ("raw_request", json!({})),
         ];

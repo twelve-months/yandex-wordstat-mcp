@@ -26,6 +26,95 @@ const MAX_BACKOFF_MS: u64 = 30_000;
 const BASE_BACKOFF_MS: u64 = 500;
 const MAX_ERR_MESSAGE_CHARS: usize = 500;
 
+/// Pre-flight cost and cache estimate returned by `--dry-run`.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CostEstimate {
+    /// Upstream method name (`GetTop`, `GetDynamics`, `GetRegionsDistribution`, ...).
+    pub operation: String,
+    /// Total queries evaluated.
+    pub total_requests: usize,
+    /// Queries already present and fresh in local SQLite cache (`0 ₽`).
+    pub cache_hits: usize,
+    /// Queries that would hit the Yandex Cloud API.
+    pub api_calls: usize,
+    /// Estimated total spend in integer kopecks.
+    pub estimated_cost_kopecks: i64,
+    /// Estimated total spend in RUB.
+    pub estimated_cost_rub: f64,
+    /// Current 1h rolling spend in RUB.
+    pub spent_hour_rub: f64,
+    /// Current 24h rolling spend in RUB.
+    pub spent_day_rub: f64,
+    /// False if `api_calls` would exceed configured hourly or daily budget limits.
+    pub within_budget: bool,
+    /// Explanatory Russian warning when budget limits would be exceeded.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub budget_warning: Option<String>,
+}
+
+/// Validates and builds the JSON request body for `/v2/wordstat/topRequests`.
+pub fn build_top_body(params: &TopRequestsParams) -> Result<Value, WordstatError> {
+    validate_phrase(&params.phrase, PhraseTarget::Top)?;
+    if !(1..=2000).contains(&params.num_phrases) {
+        return Err(WordstatError::Validation(
+            "numPhrases должен быть в диапазоне 1..=2000".to_owned(),
+        ));
+    }
+    let region_ids = validate_region_strings(&params.region_ids)?;
+    let devices = validate_devices(&params.devices)?;
+
+    let mut body = Map::new();
+    body.insert("phrase".to_owned(), Value::String(params.phrase.clone()));
+    body.insert(
+        "numPhrases".to_owned(),
+        Value::Number(serde_json::Number::from(params.num_phrases)),
+    );
+    if !region_ids.is_empty() {
+        body.insert(
+            "regions".to_owned(),
+            Value::Array(region_ids.into_iter().map(Value::String).collect()),
+        );
+    }
+    if !devices.is_empty() {
+        body.insert(
+            "devices".to_owned(),
+            Value::Array(
+                devices
+                    .into_iter()
+                    .map(|d| Value::String(d.wire_value().to_owned()))
+                    .collect(),
+            ),
+        );
+    }
+    Ok(Value::Object(body))
+}
+
+/// Validates and builds the JSON request body for `/v2/wordstat/regions`.
+pub fn build_regions_body(params: &RegionsParams) -> Result<Value, WordstatError> {
+    validate_phrase(&params.phrase, PhraseTarget::Regions)?;
+    let devices = validate_devices(&params.devices)?;
+
+    let mut body = Map::new();
+    body.insert("phrase".to_owned(), Value::String(params.phrase.clone()));
+    body.insert(
+        "region".to_owned(),
+        Value::String(params.region_mode.wire_value().to_owned()),
+    );
+    if !devices.is_empty() {
+        body.insert(
+            "devices".to_owned(),
+            Value::Array(
+                devices
+                    .into_iter()
+                    .map(|d| Value::String(d.wire_value().to_owned()))
+                    .collect(),
+            ),
+        );
+    }
+    Ok(Value::Object(body))
+}
+
 /// Single item outcome returned by batch helpers without failing the whole batch.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -123,60 +212,11 @@ impl WordstatClient {
         &self.store
     }
 
-    /// Fetches `/v2/wordstat/topRequests` with validation, caching, and budget tracking.
-    pub async fn top_requests(
-        &self,
-        params: &TopRequestsParams,
-        cache_bypass: bool,
-    ) -> Result<(TopRequestsApiResponse, BillingMeta), WordstatError> {
-        validate_phrase(&params.phrase, PhraseTarget::Top)?;
-        if !(1..=2000).contains(&params.num_phrases) {
-            return Err(WordstatError::Validation(
-                "numPhrases должен быть в диапазоне 1..=2000".to_owned(),
-            ));
-        }
-        let region_ids = validate_region_strings(&params.region_ids)?;
-        let devices = validate_devices(&params.devices)?;
-
-        let mut body = Map::new();
-        body.insert("phrase".to_owned(), Value::String(params.phrase.clone()));
-        body.insert(
-            "numPhrases".to_owned(),
-            Value::Number(serde_json::Number::from(params.num_phrases)),
-        );
-        if !region_ids.is_empty() {
-            body.insert(
-                "regions".to_owned(),
-                Value::Array(region_ids.into_iter().map(Value::String).collect()),
-            );
-        }
-        if !devices.is_empty() {
-            body.insert(
-                "devices".to_owned(),
-                Value::Array(
-                    devices
-                        .into_iter()
-                        .map(|d| Value::String(d.wire_value().to_owned()))
-                        .collect(),
-                ),
-            );
-        }
-
-        self.execute_typed(
-            OperationKind::Top,
-            OperationKind::Top.endpoint_path(),
-            Value::Object(body),
-            cache_bypass,
-        )
-        .await
-    }
-
-    /// Fetches `/v2/wordstat/dynamics` with operator check and automatic period date alignment.
-    pub async fn dynamics(
+    /// Validates and builds the JSON body + aligned date range for `/v2/wordstat/dynamics`.
+    pub fn build_dynamics_body(
         &self,
         params: &DynamicsParams,
-        cache_bypass: bool,
-    ) -> Result<(DynamicsApiResponse, ResolvedDateRange, BillingMeta), WordstatError> {
+    ) -> Result<(Value, ResolvedDateRange), WordstatError> {
         validate_phrase(&params.phrase, PhraseTarget::Dynamics)?;
         let region_ids = validate_region_strings(&params.region_ids)?;
         let devices = validate_devices(&params.devices)?;
@@ -219,12 +259,102 @@ impl WordstatClient {
                 ),
             );
         }
+        Ok((Value::Object(body), resolved))
+    }
 
+    /// Estimates cache hits, API calls, kopeck cost, and budget status without network I/O.
+    pub fn estimate_requests(
+        &self,
+        op: OperationKind,
+        payloads: &[Value],
+        no_cache: bool,
+    ) -> Result<CostEstimate, WordstatError> {
+        let ttl_sec = if op == OperationKind::RegionsTree {
+            self.config.regions_ttl_sec
+        } else {
+            self.config.cache_ttl_sec
+        };
+        let can_cache = self.config.cache_enabled && !no_cache && ttl_sec > 0;
+        let mut cache_hits = 0usize;
+        for payload in payloads {
+            if can_cache {
+                let key = StateStore::canonical_cache_key(op.endpoint_path(), payload);
+                if self.store.cache_has_fresh(&key)? {
+                    cache_hits += 1;
+                }
+            }
+        }
+        let api_calls = payloads.len().saturating_sub(cache_hits);
+        let estimated_cost_kopecks = i64::try_from(api_calls)
+            .unwrap_or(i64::MAX)
+            .saturating_mul(op.cost_kopecks());
+
+        let folder = self.config.folder_id.as_deref();
+        let status = self.store.budget_status(folder, self.config.budget)?;
+        let mut within_budget = true;
+        let mut budget_warning = None;
+        if let Some(cap) = self.config.budget {
+            if status.spent_hour_kopecks + estimated_cost_kopecks > cap.max_kopecks_per_hour {
+                within_budget = false;
+                budget_warning = Some(format!(
+                    "Оценка ({:.2} ₽) превысит часовой лимит ({:.2}/{:.2} ₽)",
+                    estimated_cost_kopecks as f64 / 100.0,
+                    status.spent_hour_rub,
+                    cap.max_kopecks_per_hour as f64 / 100.0
+                ));
+            } else if status.spent_day_kopecks + estimated_cost_kopecks > cap.max_kopecks_per_day {
+                within_budget = false;
+                budget_warning = Some(format!(
+                    "Оценка ({:.2} ₽) превысит суточный лимит ({:.2}/{:.2} ₽)",
+                    estimated_cost_kopecks as f64 / 100.0,
+                    status.spent_day_rub,
+                    cap.max_kopecks_per_day as f64 / 100.0
+                ));
+            }
+        }
+
+        Ok(CostEstimate {
+            operation: op.method_name().to_owned(),
+            total_requests: payloads.len(),
+            cache_hits,
+            api_calls,
+            estimated_cost_kopecks,
+            estimated_cost_rub: estimated_cost_kopecks as f64 / 100.0,
+            spent_hour_rub: status.spent_hour_rub,
+            spent_day_rub: status.spent_day_rub,
+            within_budget,
+            budget_warning,
+        })
+    }
+
+    /// Fetches `/v2/wordstat/topRequests` with validation, caching, and budget tracking.
+    pub async fn top_requests(
+        &self,
+        params: &TopRequestsParams,
+        cache_bypass: bool,
+    ) -> Result<(TopRequestsApiResponse, BillingMeta), WordstatError> {
+        let payload = build_top_body(params)?;
+        self.execute_typed(
+            OperationKind::Top,
+            OperationKind::Top.endpoint_path(),
+            payload,
+            cache_bypass,
+        )
+        .await
+    }
+
+    /// Fetches `/v2/wordstat/dynamics` with operator check and automatic period date alignment.
+    pub async fn dynamics(
+        &self,
+        params: &DynamicsParams,
+        cache_bypass: bool,
+    ) -> Result<(DynamicsApiResponse, ResolvedDateRange, BillingMeta), WordstatError> {
+        let (payload, resolved) = self.build_dynamics_body(params)?;
         let (resp, billing) = self
             .execute_typed(
                 OperationKind::Dynamics,
                 OperationKind::Dynamics.endpoint_path(),
-                Value::Object(body),
+                payload,
                 cache_bypass,
             )
             .await?;
@@ -238,31 +368,11 @@ impl WordstatClient {
         params: &RegionsParams,
         cache_bypass: bool,
     ) -> Result<(RegionsApiResponse, BillingMeta), WordstatError> {
-        validate_phrase(&params.phrase, PhraseTarget::Regions)?;
-        let devices = validate_devices(&params.devices)?;
-
-        let mut body = Map::new();
-        body.insert("phrase".to_owned(), Value::String(params.phrase.clone()));
-        body.insert(
-            "region".to_owned(),
-            Value::String(params.region_mode.wire_value().to_owned()),
-        );
-        if !devices.is_empty() {
-            body.insert(
-                "devices".to_owned(),
-                Value::Array(
-                    devices
-                        .into_iter()
-                        .map(|d| Value::String(d.wire_value().to_owned()))
-                        .collect(),
-                ),
-            );
-        }
-
+        let payload = build_regions_body(params)?;
         self.execute_typed(
             OperationKind::Regions,
             OperationKind::Regions.endpoint_path(),
-            Value::Object(body),
+            payload,
             cache_bypass,
         )
         .await
@@ -815,5 +925,56 @@ mod tests {
             2500
         );
         assert_eq!(backoff_ms(2, None, ""), 2000);
+    }
+
+    #[test]
+    fn estimates_dry_run_cache_hits_and_budget_caps() {
+        let env = std::collections::HashMap::from([
+            ("WORDSTAT_API_KEY".into(), "k".into()),
+            ("WORDSTAT_FOLDER_ID".into(), "fld".into()),
+            ("WORDSTAT_MAX_COST_RUB_PER_HOUR".into(), "0.02".into()),
+            ("WORDSTAT_MAX_COST_RUB_PER_DAY".into(), "0.04".into()),
+        ]);
+        let cfg = Config::from_env_map(&env).expect("cfg");
+        let clock: Arc<dyn Clock> = Arc::new(SystemClock);
+        let store = Arc::new(StateStore::open_in_memory(clock.clone()).expect("mem"));
+        let limiter = Arc::new(SlidingWindowLimiter::new(10, 100, clock.clone()));
+        let client = WordstatClient::with_parts(cfg, store.clone(), limiter, clock).expect("cli");
+
+        let p1 = build_top_body(&TopRequestsParams {
+            phrase: "кофе".into(),
+            num_phrases: 50,
+            region_ids: vec![],
+            devices: vec![],
+        })
+        .expect("b1");
+        let p2 = build_top_body(&TopRequestsParams {
+            phrase: "чай".into(),
+            num_phrases: 50,
+            region_ids: vec![],
+            devices: vec![],
+        })
+        .expect("b2");
+
+        let key1 = StateStore::canonical_cache_key(OperationKind::Top.endpoint_path(), &p1);
+        store
+            .cache_put(&key1, OperationKind::Top.endpoint_path(), "{}", 600)
+            .expect("put");
+
+        let est = client
+            .estimate_requests(OperationKind::Top, &[p1.clone(), p2.clone()], false)
+            .expect("est");
+        assert_eq!(est.total_requests, 2);
+        assert_eq!(est.cache_hits, 1);
+        assert_eq!(est.api_calls, 1);
+        assert_eq!(est.estimated_cost_kopecks, 2);
+        assert!(est.within_budget);
+
+        let est_bypass = client
+            .estimate_requests(OperationKind::Top, &[p1, p2], true)
+            .expect("est2");
+        assert_eq!(est_bypass.api_calls, 2);
+        assert!(!est_bypass.within_budget);
+        assert!(est_bypass.budget_warning.is_some());
     }
 }

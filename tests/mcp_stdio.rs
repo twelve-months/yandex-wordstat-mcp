@@ -1,4 +1,4 @@
-//! End-to-end JSON-RPC 2.0 integration tests across all 10 MCP tools, 4 prompts, and 2 resources.
+//! End-to-end JSON-RPC 2.0 integration tests across all 12 MCP tools, 5 prompts, and 2 resources.
 
 use std::collections::HashMap;
 use std::io::Cursor;
@@ -111,7 +111,18 @@ async fn full_mcp_session_covers_all_tools_prompts_resources_and_errors() {
         json!({"jsonrpc":"2.0","id":2,"method":"prompts/list"}),
     )
     .await;
-    assert_eq!(plist["result"]["prompts"].as_array().expect("p").len(), 4);
+    assert_eq!(plist["result"]["prompts"].as_array().expect("p").len(), 5);
+    let pget_cmp = send(
+        &mut srv,
+        json!({"jsonrpc":"2.0","id":301,"method":"prompts/get","params":{"name":"competitor_compare","arguments":{"phrases":"кофемашина, турка","region":"Москва"}}}),
+    )
+    .await;
+    assert!(
+        pget_cmp["result"]["messages"][0]["content"]["text"]
+            .as_str()
+            .expect("txt")
+            .contains("кофемашина, турка")
+    );
     let pget = send(
         &mut srv,
         json!({"jsonrpc":"2.0","id":3,"method":"prompts/get","params":{"name":"consult_demand","arguments":{"phrase":"кофемашина"}}}),
@@ -148,7 +159,7 @@ async fn full_mcp_session_covers_all_tools_prompts_resources_and_errors() {
         json!({"jsonrpc":"2.0","id":6,"method":"tools/list"}),
     )
     .await;
-    assert_eq!(tlist["result"]["tools"].as_array().expect("t").len(), 10);
+    assert_eq!(tlist["result"]["tools"].as_array().expect("t").len(), 12);
 
     // 4. All 10 tools
     let find_r = send(
@@ -285,16 +296,45 @@ async fn full_mcp_session_covers_all_tools_prompts_resources_and_errors() {
 
     let report_r = send(
         &mut srv,
-        json!({"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"demand_report","arguments":{"phrase":"ремонт кофемашин"}}}),
+        json!({"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"demand_report","arguments":{"phrase":"ремонт кофемашин","includeExact":true,"includeDevices":true}}}),
+    )
+    .await;
+    let report_md = report_r["result"]["content"][0]["text"]
+        .as_str()
+        .expect("md");
+    assert!(report_md.contains("# Отчёт по спросу"));
+    assert!(report_md.contains("xychart-beta"));
+    assert!(report_md.contains("Смежный спрос и точки допродажи"));
+    assert!(report_r["result"]["structuredContent"]["clusters"].is_array());
+    assert!(report_r["result"]["structuredContent"]["frequencyTiers"].is_object());
+    assert!(report_r["result"]["structuredContent"]["deviceSplit"].is_object());
+
+    let cmp_r = send(
+        &mut srv,
+        json!({"jsonrpc":"2.0","id":151,"method":"tools/call","params":{"name":"compare_phrases","arguments":{"phrases":["кофемашина","турка"],"includeDynamics":true,"includeExact":true}}}),
     )
     .await;
     assert!(
-        report_r["result"]["content"][0]["text"]
+        cmp_r["result"]["content"][0]["text"]
             .as_str()
-            .expect("md")
-            .contains("# Отчёт по спросу")
+            .expect("cmp md")
+            .contains("Share of Search")
     );
-    assert!(report_r["result"]["structuredContent"]["clusters"].is_array());
+    assert_eq!(
+        cmp_r["result"]["structuredContent"]["items"]
+            .as_array()
+            .expect("cmp items")
+            .len(),
+        2
+    );
+
+    let exact_r = send(
+        &mut srv,
+        json!({"jsonrpc":"2.0","id":152,"method":"tools/call","params":{"name":"exact_demand","arguments":{"phrase":"ремонт кофемашин","includeDevices":true}}}),
+    )
+    .await;
+    assert!(exact_r["result"]["structuredContent"]["frequencyTiers"].is_object());
+    assert!(exact_r["result"]["structuredContent"]["deviceSplit"].is_object());
 
     let val_r = send(
         &mut srv,
