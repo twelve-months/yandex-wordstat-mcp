@@ -1,3 +1,6 @@
+// Copyright (c) 2026 twelve-months
+// SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+
 //! Domain types and Yandex Cloud Search API v2 protobuf/JSON wire mappings.
 
 use std::collections::HashSet;

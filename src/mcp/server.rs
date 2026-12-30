@@ -1,3 +1,6 @@
+// Copyright (c) 2026 twelve-months
+// SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+
 //! Async stdio JSON-RPC 2.0 MCP server loop with degraded startup support.
 
 use std::sync::Arc;

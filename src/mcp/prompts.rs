@@ -1,3 +1,6 @@
+// Copyright (c) 2026 twelve-months
+// SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+
 //! MCP consultation prompts guiding agents on Wordstat analysis and reporting.
 
 use serde_json::{Map, Value, json};

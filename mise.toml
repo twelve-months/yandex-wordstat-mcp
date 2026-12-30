@@ -37,13 +37,17 @@ run = "cargo nextest run && cargo test --doc"
 description = "Enforce >=95% line coverage"
 run = "cargo llvm-cov nextest --lcov --output-path target/lcov.info --fail-under-lines 95"
 
+[tasks."lint:license"]
+description = "Verify PolyForm Strict 1.0.0 license headers and governance"
+run = "python3 scripts/check_license.py"
+
 [tasks."lint:prose"]
 description = "Lint Markdown, spelling, prose style, and links"
 run = """
-rumdl check README.md README.en.md SKILL.md CONTRIBUTING.md SECURITY.md AGENTS.md && \
+rumdl check README.md README.en.md SKILL.md CONTRIBUTING.md SECURITY.md AGENTS.md CODE_OF_CONDUCT.md && \
 typos && \
-vale README.md README.en.md SKILL.md CONTRIBUTING.md SECURITY.md AGENTS.md && \
-lychee --offline README.md README.en.md SKILL.md CONTRIBUTING.md SECURITY.md AGENTS.md
+vale README.md README.en.md SKILL.md CONTRIBUTING.md SECURITY.md AGENTS.md CODE_OF_CONDUCT.md && \
+lychee --offline README.md README.en.md SKILL.md CONTRIBUTING.md SECURITY.md AGENTS.md CODE_OF_CONDUCT.md
 """
 
 [tasks."lint:config"]
@@ -72,5 +76,5 @@ run = "cargo install --path . --force"
 
 [tasks.check]
 description = "Run all code, security, coverage, config, and prose checks"
-depends = ["fmt", "clippy", "deny", "machete", "lint:config", "lint:prose", "lint:secrets", "cov"]
+depends = ["fmt", "clippy", "deny", "machete", "lint:license", "lint:config", "lint:prose", "lint:secrets", "cov"]
 run = "cargo test --doc"

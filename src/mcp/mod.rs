@@ -1,3 +1,6 @@
+// Copyright (c) 2026 twelve-months
+// SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+
 //! Model Context Protocol (MCP) server over stdio JSON-RPC 2.0.
 
 pub mod prompts;

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 twelve-months
+// SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+
 //! Full `wordstat` CLI parser, batch input loader, and command dispatcher.
 
 use std::collections::HashMap;

@@ -6,6 +6,7 @@ no-default-features = false
 ignore = []
 
 [licenses]
+private = { ignore = true }
 allow = [
     "0BSD",
     "Apache-2.0",

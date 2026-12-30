@@ -11,7 +11,7 @@
   </p>
   <hr />
   <p>
-    <a href="https://twelve-months.github.io/yandex-wordstat-mcp/?lang=en"><strong>Website</strong></a> · <a href="https://github.com/twelve-months/yandex-wordstat-mcp/releases">Releases</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="SECURITY.md">Security</a> · <a href="AGENTS.md">AGENTS.md</a> · <a href="SKILL.md">SKILL.md</a>
+    <a href="https://twelve-months.github.io/yandex-wordstat-mcp/?lang=en"><strong>Website</strong></a> · <a href="https://github.com/twelve-months/yandex-wordstat-mcp/releases">Releases</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="SECURITY.md">Security</a> · <a href="CODE_OF_CONDUCT.md">Code of Conduct</a> · <a href="AGENTS.md">AGENTS.md</a> · <a href="SKILL.md">SKILL.md</a>
   </p>
   <hr />
 
@@ -21,7 +21,7 @@
     <img src="https://img.shields.io/badge/Rust-1.89%2B-DEA584?style=flat-square&logo=rust" alt="Rust 1.89+" />
     <img src="https://img.shields.io/badge/coverage-%E2%89%A595%25-16A34A?style=flat-square" alt="Coverage >=95%" />
     <img src="https://img.shields.io/badge/telemetry-none-16A34A?style=flat-square" alt="Zero Telemetry" />
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-16A34A?style=flat-square" alt="MIT License" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm_Strict_1.0.0-16A34A?style=flat-square" alt="PolyForm Strict 1.0.0" /></a>
   </p>
 </div>
 
@@ -120,7 +120,7 @@ Prebuilt binaries with `SHA256SUMS.txt` are published on the [Releases page](htt
 
 ### 3. Connect Your MCP Client
 
-**Claude Desktop / Cursor / Windsurf / Antigravity (`mcp_config.json`):**
+**Claude Desktop / Grok Build / Windsurf / Antigravity (`agy`, `mcp_config.json`):**
 
 ```json
 {
@@ -241,3 +241,12 @@ mise run check       # fmt, clippy, cargo deny, machete, taplo/yamllint, rumdl/t
 mise run site:build  # build static GitHub Pages output under _site
 mise run install     # rebuild and install ~/.cargo/bin/wordstat
 ```
+
+---
+
+## License & Contact
+
+Source-available for audit and free noncommercial use under the
+[PolyForm Strict License 1.0.0](LICENSE). Modification, rebranding, redistribution, and
+commercial use require a separate license from the author. For licensing inquiries and feedback:
+[twelve.months.one.year@gmail.com](mailto:twelve.months.one.year@gmail.com).

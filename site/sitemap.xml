@@ -19,4 +19,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://twelve-months.github.io/yandex-wordstat-mcp/?lang=en" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://twelve-months.github.io/yandex-wordstat-mcp/" />
   </url>
+  <url>
+    <loc>https://twelve-months.github.io/yandex-wordstat-mcp/llms.txt</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://twelve-months.github.io/yandex-wordstat-mcp/llms-full.txt</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
 </urlset>

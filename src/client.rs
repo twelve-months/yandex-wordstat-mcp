@@ -1,3 +1,6 @@
+// Copyright (c) 2026 twelve-months
+// SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+
 //! Async HTTP client for Yandex Cloud Search API v2 Wordstat with caching, rate limiting, and safe retries.
 
 use std::sync::Arc;

@@ -3,14 +3,15 @@
 > Быстрый нативный CLI (`wordstat`) и локальный MCP-сервер на Rust для Яндекс Вордстата (Yandex Cloud Search API v2): локальный SQLite WAL кэш ответов, атомарный учёт бюджета в копейках, графики тренда в терминале и Mermaid `xychart-beta` в чатах.
 
 Current version: v0.1.0
-License: MIT
+License: PolyForm Strict 1.0.0 (source-available, free for noncommercial & personal use; commercial licensing: twelve.months.one.year@gmail.com)
 Website: https://twelve-months.github.io/yandex-wordstat-mcp/
 Repository: https://github.com/twelve-months/yandex-wordstat-mcp
 Releases: https://github.com/twelve-months/yandex-wordstat-mcp/releases
 
 ## Key Capabilities
 - **12 Flat-Schema MCP Tools:** `top_requests`, `dynamics`, `regions`, `find_region`, `region_tree`, `cluster_phrases`, `demand_report`, `compare_phrases`, `exact_demand`, `validate_phrase`, `raw_request`, `service_status` — each with inline JSON Schema (no `$ref`) and all 4 MCP tool annotations.
-- **5 Prompts & 2 Embedded Resources:** `consult_demand`, `semantic_core`, `seasonality_audit`, `competitor_compare`, `regional_expansion`, plus `wordstat://guide/operators` and `wordstat://guide/quotas-and-costs`.
+- **5 Prompts & 2 Embedded Resources:** `consult_demand`, `semantic_core`, `seasonality_audit`, `competitor_compare`, `regional_expansion`, plus `wordstat://guide/operators` and `wordstat://guide/metrics`.
+- **Single Binary for CLI & Every MCP Client:** Works identically with Antigravity (`agy`), Claude Desktop, Claude Code, Grok Build, Windsurf, and Codex CLI via `wordstat mcp`.
 - **Rich Terminal Visuals & Bilingual `--help`:** Unicode rounded tables (`comfy-table`), semantic ANSI colors (`anstyle`), multi-line ASCII/Braille trend charts (`rasciigraph`), sparklines, proportion bars, and Russian default `--help` with `--lang en` / `WORDSTAT_LANG=en` switch.
 - **Research & Media-Planning Workflows:** 2..=20 phrase Share of Search comparison (`compare`), broad vs `"quoted"` vs `"!exact"` inflation check (`exact`), desktop/phone/tablet split (`devices`), adjacent `associations` upsells (`0 ₽`), `--dry-run` preflight cost preview, and Excel/Yandex Direct CSV export with UTF-8 `--bom` and minus-words file.
 - **Speed, Cache & Zero Telemetry:** 8.0 ms median cold start and 12.1 MB peak RSS on Apple Silicon (`9.7 ms` repeated CLI cache hit), SQLite WAL cache + kopeck budget ledger, zero retries on billed `5xx`, strict SSRF boundary (`v2/wordstat/*`), zero telemetry, and >=95% line test coverage.
@@ -19,5 +20,6 @@ Releases: https://github.com/twelve-months/yandex-wordstat-mcp/releases
 - [Full Technical Overview (llms-full.txt)](https://twelve-months.github.io/yandex-wordstat-mcp/llms-full.txt)
 - [Documentation (RU)](https://github.com/twelve-months/yandex-wordstat-mcp/blob/main/README.md)
 - [Documentation (EN)](https://github.com/twelve-months/yandex-wordstat-mcp/blob/main/README.en.md)
+- [License (PolyForm Strict 1.0.0)](https://github.com/twelve-months/yandex-wordstat-mcp/blob/main/LICENSE)
 - [Agent Playbook (SKILL.md)](https://github.com/twelve-months/yandex-wordstat-mcp/blob/main/SKILL.md)
 - [AI Guardrails (AGENTS.md)](https://github.com/twelve-months/yandex-wordstat-mcp/blob/main/AGENTS.md)

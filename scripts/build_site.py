@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 twelve-months
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
 """Sync version metadata from Cargo.toml into site/ or build a clean Pages output directory."""
 
 from __future__ import annotations
@@ -49,7 +51,7 @@ def stamp_text(name: str, text: str, version: str, iso_date: str) -> str:
         out,
     )
     out = re.sub(
-        rf"(MIT\s*·\s*v){SEMVER}",
+        rf"(PolyForm Strict 1\.0\.0\s*·\s*v){SEMVER}",
         rf"\g<1>{version}",
         out,
     )

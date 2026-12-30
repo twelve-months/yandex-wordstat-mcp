@@ -1,3 +1,6 @@
+// Copyright (c) 2026 twelve-months
+// SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+
 //! Executive Wordstat demand consulting report, Share of Search comparison,
 //! frequency tiers ("матрёшка"), device split, and Mermaid `xychart-beta` rendering.
 

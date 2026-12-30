@@ -1,3 +1,6 @@
+// Copyright (c) 2026 twelve-months
+// SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+
 //! Date parsing, relative offsets, and Wordstat `dynamics` period alignment.
 
 use jiff::civil::{Date, Weekday};

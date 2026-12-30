@@ -1,3 +1,6 @@
+// Copyright (c) 2026 twelve-months
+// SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+
 //! Region tree indexing, fast Russian `ё/е` lookup, and hierarchy filtering.
 
 use std::collections::{BTreeMap, HashMap, HashSet};

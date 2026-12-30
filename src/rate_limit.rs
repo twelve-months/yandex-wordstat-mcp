@@ -1,3 +1,6 @@
+// Copyright (c) 2026 twelve-months
+// SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+
 //! Async sliding-window rate limiter with injectable clock for deterministic tests.
 
 use std::collections::{HashMap, VecDeque};

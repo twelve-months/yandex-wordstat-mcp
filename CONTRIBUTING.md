@@ -8,7 +8,8 @@
   - `docs/<slug>` — документация и правила.
 - Прямые коммиты в `main` без прохождения проверок не допускаются.
 - При работе под аккаунтом `twelve-months` настраивайте параметры Git строго локально в `.git/config`,
-  не изменяя глобальный `~/.gitconfig`:
+  не изменяя глобальный `~/.gitconfig` (см. также [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) и
+  [SECURITY.md](SECURITY.md)):
 
 ```bash
 git config --local user.name "twelve-months"

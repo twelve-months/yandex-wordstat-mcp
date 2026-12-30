@@ -1,3 +1,6 @@
+// Copyright (c) 2026 twelve-months
+// SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+
 //! Embedded MCP documentation resources for Wordstat operators and metrics.
 
 use serde_json::{Value, json};

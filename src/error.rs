@@ -1,3 +1,6 @@
+// Copyright (c) 2026 twelve-months
+// SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+
 //! Structured error types and exit-code mapping for Wordstat CLI and MCP.
 
 use thiserror::Error;

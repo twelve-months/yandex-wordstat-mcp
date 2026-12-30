@@ -1,17 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
   <style>
-    .bg { fill: #171717; }
-    .fg { fill: #ffffff; }
-    .arc { stroke: #3b82f6; }
-    @media (prefers-color-scheme: dark) {
-      .bg { fill: #f9f9f9; }
-      .fg { fill: #171717; }
-      .arc { stroke: #60a5fa; }
-    }
+    .s { stroke: #141416; }
+    @media (prefers-color-scheme: dark) { .s { stroke: #ffffff; } }
   </style>
-  <rect class="bg" x="1" y="1" width="30" height="30" rx="8.5" />
-  <rect class="fg" x="7" y="17.5" width="4" height="7.5" rx="1.5" opacity="0.62" />
-  <rect class="fg" x="14" y="13" width="4" height="12" rx="1.5" opacity="0.82" />
-  <rect class="fg" x="21" y="8" width="4" height="17" rx="1.5" />
-  <path class="arc" d="M8.5 13.5C13 13 17.5 10.2 23 6.2" stroke-width="2.2" stroke-linecap="round" />
+  <path class="s" d="M6.5 14.5Q16.5 13 25.5 6" stroke-width="3.6" stroke-linecap="round"/>
+  <line class="s" x1="6.5" y1="22.6" x2="6.5" y2="26.5" stroke-width="3.6" stroke-linecap="round"/>
+  <line class="s" x1="16" y1="19.8" x2="16" y2="26.5" stroke-width="3.6" stroke-linecap="round"/>
+  <line class="s" x1="25.5" y1="14.1" x2="25.5" y2="26.5" stroke-width="3.6" stroke-linecap="round"/>
 </svg>

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 twelve-months
+// SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+
 //! Configuration parsing, credential validation, and secret redaction.
 
 use std::collections::HashMap;

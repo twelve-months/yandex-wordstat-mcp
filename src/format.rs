@@ -1,3 +1,6 @@
+// Copyright (c) 2026 twelve-months
+// SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+
 //! CLI output formatters: JSON, pretty JSON, JSONL, CSV, TSV, rich Unicode tables, and Markdown.
 
 use std::fmt::Write as _;

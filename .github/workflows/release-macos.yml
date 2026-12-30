@@ -31,10 +31,12 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           mkdir -p dist
+          cp LICENSE target/aarch64-apple-darwin/release/LICENSE
           tar -C target/aarch64-apple-darwin/release \
-            -czf "dist/wordstat-${TAG}-aarch64-apple-darwin.tar.gz" wordstat
+            -czf "dist/wordstat-${TAG}-aarch64-apple-darwin.tar.gz" wordstat LICENSE
+          cp LICENSE target/x86_64-apple-darwin/release/LICENSE
           tar -C target/x86_64-apple-darwin/release \
-            -czf "dist/wordstat-${TAG}-x86_64-apple-darwin.tar.gz" wordstat
+            -czf "dist/wordstat-${TAG}-x86_64-apple-darwin.tar.gz" wordstat LICENSE
           gh release download "$TAG" -p "wordstat-${TAG}-*linux*.tar.gz" -D dist
           (cd dist && sha256sum wordstat-*.tar.gz > SHA256SUMS.txt)
           gh release upload "$TAG" --clobber \

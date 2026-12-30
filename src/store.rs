@@ -1,3 +1,6 @@
+// Copyright (c) 2026 twelve-months
+// SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+
 //! Persistent SQLite WAL store for response caching and atomic kopeck budget ledger.
 
 use std::collections::BTreeMap;

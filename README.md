@@ -11,7 +11,7 @@
   </p>
   <hr />
   <p>
-    <a href="https://twelve-months.github.io/yandex-wordstat-mcp/"><strong>Сайт проекта</strong></a> · <a href="https://github.com/twelve-months/yandex-wordstat-mcp/releases">Релизы</a> · <a href="CONTRIBUTING.md">Правила разработки</a> · <a href="SECURITY.md">Безопасность</a> · <a href="AGENTS.md">Инструкция ИИ (AGENTS.md)</a> · <a href="SKILL.md">SKILL.md</a>
+    <a href="https://twelve-months.github.io/yandex-wordstat-mcp/"><strong>Сайт проекта</strong></a> · <a href="https://github.com/twelve-months/yandex-wordstat-mcp/releases">Релизы</a> · <a href="CONTRIBUTING.md">Правила разработки</a> · <a href="SECURITY.md">Безопасность</a> · <a href="CODE_OF_CONDUCT.md">Кодекс поведения</a> · <a href="AGENTS.md">Инструкция ИИ (AGENTS.md)</a> · <a href="SKILL.md">SKILL.md</a>
   </p>
   <hr />
 
@@ -21,7 +21,7 @@
     <img src="https://img.shields.io/badge/Rust-1.89%2B-DEA584?style=flat-square&logo=rust" alt="Rust 1.89+" />
     <img src="https://img.shields.io/badge/coverage-%E2%89%A595%25-16A34A?style=flat-square" alt="Coverage >=95%" />
     <img src="https://img.shields.io/badge/telemetry-none-16A34A?style=flat-square" alt="Zero Telemetry" />
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-16A34A?style=flat-square" alt="MIT License" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm_Strict_1.0.0-16A34A?style=flat-square" alt="PolyForm Strict 1.0.0" /></a>
   </p>
 </div>
 
@@ -122,7 +122,7 @@ cargo install --git https://github.com/twelve-months/yandex-wordstat-mcp --locke
 
 ### 3. Подключите к MCP-клиенту
 
-**Claude Desktop / Cursor / Windsurf / Antigravity (`mcp_config.json`):**
+**Claude Desktop / Grok Build / Windsurf / Antigravity (`agy`, `mcp_config.json`):**
 
 ```json
 {
@@ -266,3 +266,12 @@ mise run check       # fmt, clippy, cargo deny, machete, taplo/yamllint, rumdl/t
 mise run site:build  # собрать статический сайт GitHub Pages в _site
 mise run install     # пересобрать и обновить ~/.cargo/bin/wordstat
 ```
+
+---
+
+## Лицензия и контакты
+
+Исходный код открыт для аудита и бесплатного некоммерческого использования под лицензией
+[PolyForm Strict 1.0.0](LICENSE). Модификация, ребрендинг, распространение и коммерческое
+использование запрещены без отдельной лицензии автора. По вопросам лицензирования и обратной
+связи: [twelve.months.one.year@gmail.com](mailto:twelve.months.one.year@gmail.com).

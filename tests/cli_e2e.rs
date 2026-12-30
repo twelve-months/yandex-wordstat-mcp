@@ -1,3 +1,6 @@
+// Copyright (c) 2026 twelve-months
+// SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+
 //! End-to-end tests spawning the compiled `wordstat` CLI binary via `assert_cmd`.
 
 use std::io::Write;

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 twelve-months
+// SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+
 //! End-to-end JSON-RPC 2.0 integration tests across all 12 MCP tools, 5 prompts, and 2 resources.
 
 use std::collections::HashMap;

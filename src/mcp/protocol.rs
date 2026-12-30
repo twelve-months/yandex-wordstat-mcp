@@ -1,3 +1,6 @@
+// Copyright (c) 2026 twelve-months
+// SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+
 //! JSON-RPC 2.0 wire types and MCP protocol version negotiation.
 
 use serde::{Deserialize, Serialize};

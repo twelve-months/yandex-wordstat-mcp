@@ -4,7 +4,6 @@
   var REPO = "twelve-months/yandex-wordstat-mcp";
   var SITE_BASE = "https://twelve-months.github.io/yandex-wordstat-mcp/";
   var BLOB_BASE = "https://github.com/" + REPO + "/blob/main/";
-  var CTA_INLINE_ICON_HTML = '<span class="cta-brand-inline"><picture class="cta-inline-icon"><source type="image/avif" srcset="assets/icon-192.avif" /><source type="image/webp" srcset="assets/icon-192.webp" /><img src="assets/icon-192.png" width="68" height="68" loading="lazy" decoding="async" alt="" /></picture>wordstat</span>';
   var WIDOW_RE = {
     ru: /(^|[\s(«„"'>])(а|без|в|во|для|до|за|и|из|или|к|как|ко|на|над|не|ни|но|о|об|от|по|под|при|про|с|со|у|что|это) (?=\S)/gi,
     en: /(^|[\s(«„"'>])(a|an|and|as|at|by|for|from|in|into|is|it|no|of|on|or|over|so|the|to|up|with) (?=\S)/gi
@@ -187,7 +186,7 @@
         '│ Проходит ли бюджет ┆       да │',
         '╰────────────────────┴──────────╯'
       ].join('\n'),
-      stderr: ''
+      stderr: '[wordstat] --dry-run: 0 API-запросов, бюджет не списан | оценка: 0.21 ₽'
     },
     report_md: {
       cmd: 'wordstat report "кофемашина" --exact-check --devices-split --format markdown',
@@ -249,7 +248,7 @@
         '// top_requests, dynamics, regions, find_region, region_tree, cluster_phrases,',
         '// demand_report, compare_phrases, exact_demand, validate_phrase, raw_request, service_status'
       ].join('\n'),
-      stderr: ''
+      stderr: '[wordstat] mcp stdio ready · protocol 2025-11-25 · 12 tools · 0 telemetry'
     }
   };
 
@@ -510,7 +509,7 @@
             "You plan to maintain custom dependency patches yourself"
           ],
           whenShy: [
-            "Works out of the box across Antigravity, Claude Desktop, Cursor, and Windsurf",
+            "Works out of the box across Antigravity (agy), Claude Desktop, Grok Build, and Windsurf",
             "12 flat inline tools (zero $ref, all 4 annotations), 5 prompts, 2 resources",
             "Full clippy, cargo deny, gitleaks, and >=95% line coverage enforcement"
           ],
@@ -581,11 +580,11 @@
       navDocs: "Документация",
       mobResLabel: "Ресурсы",
       mobInstallLabel: "Подключить",
-      mobAiSub: "Antigravity · Claude · Cursor",
+      mobAiSub: "Antigravity (agy) · Claude · Grok Build",
       heroStatic: "Спрос Вордстата",
       heroSubtitle: "Быстрый нативный CLI (<code>wordstat</code>) и MCP-сервер на Rust для Яндекс Вордстата (Search API v2): локальный кэш SQLite WAL, учёт бюджета в копейках, графики тренда, сравнение брендов и аудит матрёшки частотности.",
       ctaHeroInstall: "Установить",
-      spec1: "MIT License · Rust 1.89+",
+      spec1: "PolyForm Strict 1.0.0 · Rust 1.89+",
       spec2: "8.0 мс старт · 12.1 МБ ОЗУ",
       spec3: "12 MCP-инструментов · Без телеметрии",
       scTabDyn: "Динамика",
@@ -618,7 +617,7 @@
       b9Text: "Русская справка по умолчанию и английская по --lang en или WORDSTAT_LANG=en, плюс автодополнение оболочки.",
       hlHeading: "Надёжный MCP-слой и защита от ошибок API",
       hl1Title: "12 плоских инструментов и 5 промптов",
-      hl1Text: "Все JSON-схемы inline без $ref и с 4 MCP-аннотациями для полной совместимости с Antigravity, Claude, Cursor и Windsurf.",
+      hl1Text: "Все JSON-схемы inline без $ref и с 4 MCP-аннотациями для полной совместимости с Antigravity (agy), Claude, Grok Build и Windsurf.",
       uiRetryHead: "Защита квот и списаний",
       uiNo5xx: "Билл-опасные 5xx по умолч.",
       hl2Title: "Безопасные ретраи и SSRF-щит",
@@ -648,9 +647,9 @@
       faq2Q: "Зачем нужен флаг --dry-run перед выполнением команды?",
       faq2A: "Флаг --dry-run проверяет локальный SQLite-кэш без единого сетевого запроса: заранее показывает сколько вызовов возьмутся из кэша (0 ₽), сколько пойдут в Yandex Cloud, ориентировочную цену и укладывается ли операция в бюджет.",
       faq3Q: "Как устроены графики в терминале и в ИИ-клиентах?",
-      faq3A: "В терминале (--format table) wordstat строит аккуратные таблицы со скруглёнными рамками, спарклайнами и многострочными кривыми динамики с осями (rasciigraph). В --format markdown и ответах MCP добавляются диаграммы Mermaid xychart-beta, которые Antigravity, Claude Desktop и GitHub рендерят в виде графиков.",
-      faq4Q: "Как подключить wordstat к Antigravity, Claude, Cursor и CLI?",
-      faq4A: "Один бинарный файл работает и в терминале (wordstat top ...), и как stdio MCP-сервер (wordstat mcp). Скопируйте JSON-блок из раздела «Установка» в конфиг клиента и укажите WORDSTAT_API_KEY и WORDSTAT_FOLDER_ID.",
+      faq3A: "В терминале (--format table) wordstat строит аккуратные таблицы со скруглёнными рамками, спарклайнами и многострочными кривыми динамики с осями (rasciigraph). В --format markdown и ответах MCP добавляются диаграммы Mermaid xychart-beta, которые Antigravity (agy), Claude Desktop и GitHub рендерят в виде графиков.",
+      faq4Q: "Как подключить wordstat к Antigravity (agy), Claude, Grok Build и CLI?",
+      faq4A: "Один бинарный файл работает и в терминале (wordstat top ...), и как stdio MCP-сервер (wordstat mcp). Установите его один раз, затем пропишите command: wordstat и args: [\"mcp\"] с ключами WORDSTAT_API_KEY и WORDSTAT_FOLDER_ID в любом клиенте.",
       faq5Q: "Чем полезна команда wordstat exact (матрёшка частотности)?",
       faq5A: "Обычный Вордстат суммирует все вложенные словоформы и шлейфы. Команда exact (или MCP-инструмент exact_demand) одновременно замеряет широкую фразу, точную длину в кавычках (\"...\") и точную словоформу (\"!...\") и сразу показывает коэффициент раздутия спроса.",
       faq6Q: "Как переключить язык справки --help в терминале?",
@@ -658,16 +657,18 @@
       faq7Q: "Как открыть экспортированную семантику в Excel без кракозябр?",
       faq7A: "Команда export --out semantics.csv (или глобальный флаг --bom с --format csv/tsv) автоматически добавляет маркер UTF-8 BOM, поэтому кириллица открывается корректно в Excel и импортируется в Яндекс Директ без перекодировки.",
       faq8Q: "Есть ли в бинарнике телеметрия или передача ключей на сторону?",
-      faq8A: "Нет: код открыт под MIT, все HTTP-вызовы идут строго в указанный Search API endpoint (с SSRF-валидацией пути), кэш и биллинг лежат локально в SQLite, а stdout в режиме MCP зарезервирован строго под JSON-RPC 2.0.",
+      faq8A: "Нет: код открыт для аудита и бесплатного некоммерческого использования под лицензией PolyForm Strict 1.0.0, все HTTP-вызовы идут строго в указанный Search API endpoint (с SSRF-валидацией пути), кэш и биллинг лежат локально в SQLite, а stdout в режиме MCP зарезервирован строго под JSON-RPC 2.0.",
       docsTitle: "Документация и гайды",
       docsDesc: "Полная документация на русском и английском, инструкции для ИИ-агентов и правила качества.",
-      ctaBottomTitle: "Установить " + CTA_INLINE_ICON_HTML + " за минуту",
+      ctaBottomTitle: "Установить wordstat за минуту",
       installDesc: "Готовый бинарник с GitHub Releases, сборка через cargo или mise и готовая конфигурация для любого MCP-клиента.",
       ctaDownload: "Скачать релиз",
       installOr: "быстрый старт и настройка MCP",
-      cargoNote: "Готовые бинарники для macOS arm64, Linux x86_64/arm64 и Windows с SHA256SUMS.txt также доступны в Releases.",
-      mcpNote: "Понимает также алиасы YC_SEARCH_API_KEY, YC_FOLDER_ID и WORDSTAT_IAM_TOKEN. Без ключей запускается в degraded-режиме с точной диагностикой.",
-      claudeNote: "При ошибке конфигурации service_status покажет точную причину и позицию непечатного символа в токене без утечки секрета.",
+      instTabBin: "Установка бинаря",
+      instTabMcp: "Подключить MCP",
+      instTabCli: "Примеры CLI",
+      cargoNote: "Один бинарник подходит сразу для терминала и для всех MCP-клиентов. Готовые архивы для macOS arm64, Linux x86_64/arm64 и Windows с SHA256SUMS.txt доступны в Releases.",
+      mcpNote: "Разницы в установке под разные клиенты нет: каждый вызывает один и тот же <code>wordstat mcp</code> (через JSON-конфиг или команду регистрации). Поддерживаются алиасы <code>YC_SEARCH_API_KEY</code>, <code>YC_FOLDER_ID</code> и <code>WORDSTAT_IAM_TOKEN</code>.",
       cliNote: "Файлы --out автоматически получают UTF-8 BOM для Excel и Яндекс Директа; в --format markdown генерируются диаграммы Mermaid.",
       envSummary: "Переменные окружения кэша, лимитов бюджета и языка (env)",
       footerTagline: "Быстрый CLI и MCP-сервер на Rust для Яндекс Вордстата.",
@@ -700,11 +701,11 @@
       navDocs: "Docs",
       mobResLabel: "Resources",
       mobInstallLabel: "Setup",
-      mobAiSub: "Antigravity · Claude · Cursor",
+      mobAiSub: "Antigravity (agy) · Claude · Grok Build",
       heroStatic: "Wordstat Demand",
       heroSubtitle: "Fast native Rust CLI (<code>wordstat</code>) and MCP server for Yandex Wordstat (Search API v2): SQLite WAL caching, kopeck budget ledger, trend curves, brand Share of Search, and exact-match audit.",
       ctaHeroInstall: "Install",
-      spec1: "MIT License · Rust 1.89+",
+      spec1: "PolyForm Strict 1.0.0 · Rust 1.89+",
       spec2: "8.0 ms start · 12.1 MB RSS",
       spec3: "12 MCP tools · Zero telemetry",
       scTabDyn: "Dynamics",
@@ -767,9 +768,9 @@
       faq2Q: "What does --dry-run do before running a command?",
       faq2A: "--dry-run hashes canonical payloads against the local SQLite cache without making any network requests, telling you upfront how many queries are cached (0 RUB), how many hit the API, and whether budget limits allow it.",
       faq3Q: "How do terminal curves and chat Mermaid charts work?",
-      faq3A: "With --format table, wordstat prints rounded Unicode tables with sparklines and multi-line ASCII curves (rasciigraph). With --format markdown and MCP responses, it embeds Mermaid xychart-beta charts rendered natively in Antigravity, Claude Desktop, and GitHub.",
-      faq4Q: "How do I connect wordstat to Antigravity, Claude Desktop, Cursor, or Codex?",
-      faq4A: "A single static binary serves both the CLI (wordstat top ...) and stdio MCP mode (wordstat mcp). Paste the JSON snippet from the Install section into your client config with WORDSTAT_API_KEY and WORDSTAT_FOLDER_ID.",
+      faq3A: "With --format table, wordstat prints rounded Unicode tables with sparklines and multi-line ASCII curves (rasciigraph). With --format markdown and MCP responses, it embeds Mermaid xychart-beta charts rendered natively in Antigravity (agy), Claude Desktop, and GitHub.",
+      faq4Q: "How do I connect wordstat to Antigravity (agy), Claude, Grok Build, or Codex?",
+      faq4A: "A single static binary serves both the CLI (wordstat top ...) and stdio MCP mode (wordstat mcp). Install it once, then point any MCP client to command: wordstat and args: [\"mcp\"] with WORDSTAT_API_KEY and WORDSTAT_FOLDER_ID.",
       faq5Q: "Why run wordstat exact (frequency tiers)?",
       faq5A: "Standard broad Wordstat counts aggregate nested phrases and inflections. wordstat exact (or MCP exact_demand) queries broad, \"quoted\", and \"!exact\" together to reveal the true demand inflation factor.",
       faq6Q: "How do I switch CLI --help between Russian and English?",
@@ -777,16 +778,18 @@
       faq7Q: "How does CSV export avoid broken Cyrillic characters in Excel?",
       faq7A: "export --out semantics.csv (or passing global --bom with --format csv/tsv) automatically prepends a UTF-8 BOM marker so Excel opens Cyrillic columns cleanly out of the box.",
       faq8Q: "Is there any telemetry or third-party data collection?",
-      faq8A: "None. The MIT-licensed Rust codebase sends traffic strictly to your configured Search API endpoint, keeps cache and spend logs strictly local in SQLite, and keeps MCP stdout strictly JSON-RPC 2.0.",
+      faq8A: "None. Source-available under PolyForm Strict 1.0.0 for free noncommercial use and security audit: traffic goes strictly to your configured Search API endpoint, SQLite stays local, and MCP stdout speaks strict JSON-RPC 2.0.",
       docsTitle: "Documentation & Guides",
       docsDesc: "Full bilingual documentation, AI agent skills, and strict engineering guidelines.",
-      ctaBottomTitle: "Install " + CTA_INLINE_ICON_HTML + " in a minute",
+      ctaBottomTitle: "Install wordstat in a minute",
       installDesc: "Prebuilt binaries on GitHub Releases, cargo install from source, and drop-in configs for every major MCP client.",
       ctaDownload: "Download Release",
       installOr: "quick start & MCP setup",
-      cargoNote: "Prebuilt archives for macOS arm64, Linux x86_64/arm64, and Windows with SHA256SUMS.txt are also published in Releases.",
-      mcpNote: "Also accepts aliases YC_SEARCH_API_KEY, YC_FOLDER_ID, and WORDSTAT_IAM_TOKEN. Starts cleanly in degraded mode with actionable diagnostics if credentials are missing.",
-      claudeNote: "On credential typos, service_status pinpoints exact config errors or non-printable token bytes without leaking secrets.",
+      instTabBin: "Install Binary",
+      instTabMcp: "Connect MCP",
+      instTabCli: "CLI Examples",
+      cargoNote: "One static binary serves both CLI and every MCP client. Prebuilt archives for macOS arm64, Linux x86_64/arm64, and Windows with SHA256SUMS.txt are published in Releases.",
+      mcpNote: "Installation does not differ per client — every client runs the same <code>wordstat mcp</code> command via JSON or CLI registration. Also accepts <code>YC_SEARCH_API_KEY</code>, <code>YC_FOLDER_ID</code>, and <code>WORDSTAT_IAM_TOKEN</code>.",
       cliNote: "Files written via --out include UTF-8 BOM automatically for Excel & Direct; --format markdown embeds Mermaid xychart-beta charts.",
       envSummary: "Cache TTL, rate-limit, spend-cap, and language environment variables",
       footerTagline: "Fast native Rust CLI & MCP server for Yandex Wordstat.",
@@ -797,7 +800,7 @@
     }
   };
 
-  var HTML_KEYS = { heroSubtitle: true, ctaBottomTitle: true };
+  var HTML_KEYS = { heroSubtitle: true, cargoNote: false, mcpNote: true };
   var currentScenario = "dynamics";
   var phraseIdx = 0;
   var activeCmpKey = "askads";
@@ -829,7 +832,7 @@
       el.textContent = "v" + ver;
     });
     document.querySelectorAll("[data-footer-meta]").forEach(function (el) {
-      el.textContent = "yandex-wordstat-mcp · MIT · v" + ver;
+      el.textContent = "yandex-wordstat-mcp · PolyForm Strict 1.0.0 · v" + ver;
     });
   }
 
@@ -955,7 +958,7 @@
 
     var headShy = document.createElement("div");
     headShy.className = "cmp-head is-shy";
-    headShy.innerHTML = '<svg class="brand-mark" width="19" height="19" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="4" y="18" width="5.5" height="9" rx="2" fill="currentColor" opacity="0.58"/><rect x="13" y="12.5" width="5.5" height="14.5" rx="2" fill="currentColor" opacity="0.8"/><rect x="22" y="6.5" width="5.5" height="20.5" rx="2" fill="currentColor"/><path d="M5.5 13C11 12.2 17 8.8 24 4.2" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><h3></h3>';
+    headShy.innerHTML = '<svg class="brand-mark" width="19" height="19" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 14.5Q16.5 13 25.5 6" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/><line x1="6.5" y1="22.6" x2="6.5" y2="26.5" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/><line x1="16" y1="19.8" x2="16" y2="26.5" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/><line x1="25.5" y1="14.1" x2="25.5" y2="26.5" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg><h3></h3>';
     headShy.querySelector("h3").textContent = fixWidows(lang === "en" ? "Choose wordstat" : "Выбирайте wordstat", lang);
     cols.appendChild(headShy);
 

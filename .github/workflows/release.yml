@@ -27,8 +27,9 @@ jobs:
         run: cargo build --release --locked --target ${{ matrix.target }}
       - name: Package tarball
         run: |
+          cp LICENSE target/${{ matrix.target }}/release/LICENSE
           tar -C target/${{ matrix.target }}/release \
-            -czf wordstat-${{ github.ref_name }}-${{ matrix.target }}.tar.gz wordstat
+            -czf wordstat-${{ github.ref_name }}-${{ matrix.target }}.tar.gz wordstat LICENSE
       - uses: actions/upload-artifact@v7
         with:
           name: dist-${{ matrix.target }}
@@ -58,8 +59,10 @@ jobs:
             - Все 4 метода Search API v2 (`topRequests`, `dynamics`, `regions` с `devices`, `getRegionsTree`).
             - Защищённый `raw_request` (origin-guard и префикс `/v2/wordstat/`).
             - Локальный SQLite WAL кэш ответов/регионов и контроль бюджета в копейках.
-            - Аналитика: интент, шум, адресуемый спрос, минус-слова, кластеризация, сезонность/YoY, отчёты.
-            - 10 MCP-инструментов, 4 промпта, 2 ресурса и CLI с 7 форматами вывода.
+            - Аналитика: интент, шум, адресуемый спрос, минус-слова, кластеризация, сезонность/YoY,
+              отчёты, `compare`, `exact`, `devices`.
+            - 12 MCP-инструментов, 5 промптов, 2 ресурса, двуязычный CLI (`--lang ru|en`),
+              7 форматов вывода и лицензия PolyForm Strict 1.0.0.
 
             ### Установка и обновление через `mise`
             ```bash

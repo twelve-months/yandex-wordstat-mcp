@@ -1,3 +1,6 @@
+// Copyright (c) 2026 twelve-months
+// SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+
 //! Local zero-API-cost demand analytics: intent/noise classification, minus-words,
 //! seasonality/YoY metrics, phrase clustering, and region enrichment.
 

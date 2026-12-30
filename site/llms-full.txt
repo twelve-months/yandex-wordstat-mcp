@@ -3,9 +3,15 @@
 > Fast native Rust CLI (`wordstat`) and stdio MCP server for Yandex Wordstat (Yandex Cloud Search API v2). Built for speed (8.0 ms cold startup, 12.1 MB peak RSS), exact cost safety (SQLite WAL cache + atomic kopeck ledger), and readable terminal and chat visualizations.
 
 Current version: v0.1.0
-License: MIT
+License: PolyForm Strict 1.0.0 (source-available, free noncommercial/personal use; commercial contact: twelve.months.one.year@gmail.com)
 Website: https://twelve-months.github.io/yandex-wordstat-mcp/
 Repository: https://github.com/twelve-months/yandex-wordstat-mcp
+
+## Quick Install & MCP Client Setup
+One static `wordstat` binary works everywhere (Antigravity (`agy`), Claude Desktop, Claude Code, Grok Build, Windsurf, Codex CLI):
+- `mise use -g github:twelve-months/yandex-wordstat-mcp@latest`
+- `cargo install --git https://github.com/twelve-months/yandex-wordstat-mcp.git --locked`
+- MCP command: `wordstat` with args `["mcp"]` and env `WORDSTAT_API_KEY`, `WORDSTAT_FOLDER_ID`, optional `WORDSTAT_MAX_COST_RUB_PER_HOUR`, `WORDSTAT_MAX_COST_RUB_PER_DAY`.
 
 ## CLI Subcommands (`wordstat --help` / `--lang en`)
 - `top` — popular and associated queries with intent classification (`transactional`, `commercial`, `informational`, `navigational`, `noise`) and negative keywords (`-word`), plus `--stdin` / `--file` batching.
@@ -35,3 +41,9 @@ Global flags: `--format json|pretty|jsonl|csv|tsv|table|markdown`, `--color auto
 - Official Search API v2 cost estimation in integer kopecks: `topRequests` & `dynamics` = 2 kop (`0.02 RUB`), `regions` = 5 kop (`0.05 RUB`), `getRegionsTree` & SQLite cache hits = `0` kop.
 - Optional hourly & daily spend caps (`WORDSTAT_MAX_COST_RUB_PER_HOUR`, `WORDSTAT_MAX_COST_RUB_PER_DAY`) enforced atomically inside SQLite.
 - Zero telemetry, zero automatic retries on billed `5xx` unless `--retry-billed` / `WORDSTAT_RETRY_BILLED=true`, and zero personal data in artifacts.
+
+## Frequently Asked Questions (Summary)
+- Why kopeck integer ledger? Avoids float rounding drift, prints per-call cost to `stderr`, and enforces hard hourly/daily spend limits.
+- What does `--dry-run` do? Hashes payloads against local SQLite without network calls, reporting cached vs uncached requests and spend budget pass/fail.
+- How do Excel exports avoid garbled Cyrillic? `export --out` (or `--bom`) prepends UTF-8 BOM automatically.
+- Are there differences installing `wordstat` across Antigravity (`agy`), Claude, or Grok Build? No — install one binary and point any client to `wordstat mcp`.

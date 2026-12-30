@@ -1,3 +1,6 @@
+// Copyright (c) 2026 twelve-months
+// SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+
 //! Integration tests for `WordstatClient` HTTP wire behavior, retries, caching, and budget caps.
 
 use std::collections::HashMap;
