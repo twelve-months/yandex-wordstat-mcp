@@ -1,0 +1,33 @@
+{
+  "name": "twelve-months",
+  "owner": {
+    "name": "twelve-months",
+    "email": "twelve.months.one.year@gmail.com"
+  },
+  "metadata": {
+    "description": "Инструменты SEO, семантики и аналитики спроса Yandex Wordstat на Rust.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "yandex-wordstat-mcp",
+      "source": "./",
+      "description": "Быстрый нативный CLI (wordstat) и 13 MCP-инструментов для Yandex Wordstat с SQLite-кэшем, diff снимков, SVG/HTML-отчётами и 4 навыками.",
+      "version": "0.1.0",
+      "author": {
+        "name": "twelve-months"
+      },
+      "homepage": "https://twelve-months.github.io/yandex-wordstat-mcp/",
+      "repository": "https://github.com/twelve-months/yandex-wordstat-mcp",
+      "license": "LicenseRef-PolyForm-Strict-1.0.0",
+      "category": "marketing",
+      "tags": [
+        "seo",
+        "yandex-wordstat",
+        "keyword-research",
+        "mcp",
+        "rust"
+      ]
+    }
+  ]
+}

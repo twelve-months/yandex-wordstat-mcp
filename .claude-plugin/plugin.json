@@ -1,0 +1,37 @@
+{
+  "name": "yandex-wordstat-mcp",
+  "version": "0.1.0",
+  "description": "Нативный Rust CLI (wordstat) и локальный MCP-сервер для Yandex Wordstat (Search API v2) с SQLite WAL кэшем, историей diff, лимитами расходов, SVG/HTML-отчётами и кластеризацией по интентам.",
+  "author": {
+    "name": "twelve-months",
+    "email": "twelve.months.one.year@gmail.com"
+  },
+  "homepage": "https://twelve-months.github.io/yandex-wordstat-mcp/",
+  "repository": "https://github.com/twelve-months/yandex-wordstat-mcp",
+  "license": "LicenseRef-PolyForm-Strict-1.0.0",
+  "keywords": [
+    "yandex-wordstat",
+    "yandex-cloud",
+    "seo",
+    "yandex-direct",
+    "keyword-research",
+    "mcp",
+    "rust"
+  ],
+  "skills": [
+    "./skills/wordstat-research",
+    "./skills/wordstat-clustering",
+    "./skills/wordstat-competitors",
+    "./skills/wordstat-regional"
+  ],
+  "mcpServers": {
+    "yandex-wordstat": {
+      "command": "wordstat",
+      "args": ["mcp"],
+      "env": {
+        "WORDSTAT_API_KEY": "${WORDSTAT_API_KEY}",
+        "WORDSTAT_FOLDER_ID": "${WORDSTAT_FOLDER_ID}"
+      }
+    }
+  }
+}

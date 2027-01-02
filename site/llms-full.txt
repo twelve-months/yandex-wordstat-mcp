@@ -1,0 +1,64 @@
+# yandex-wordstat-mcp (`wordstat`) — Full Reference
+
+> Fast native Rust CLI (`wordstat`) and stdio MCP server for Yandex Wordstat (Yandex Cloud Search API v2): 8.0 ms cold startup, 12.1 MB peak RSS, SQLite WAL cache with an atomic budget ledger, and terminal and chat visualizations.
+
+Current version: v0.1.0
+License: PolyForm Strict 1.0.0 (source-available, free noncommercial/personal use; commercial contact: twelve.months.one.year@gmail.com)
+Website: https://twelve-months.github.io/yandex-wordstat-mcp/
+Repository: https://github.com/twelve-months/yandex-wordstat-mcp
+
+## Quick Install & MCP Client Setup
+One static `wordstat` binary works across Claude, Grok Build, Antigravity (`agy`), Codex CLI, and Qwen Code without Rust, `mise`, Node.js, or Python:
+- macOS / Linux (zero dependencies): `curl -fsSL https://raw.githubusercontent.com/twelve-months/yandex-wordstat-mcp/main/install.sh | sh`
+- Windows (PowerShell): `irm https://raw.githubusercontent.com/twelve-months/yandex-wordstat-mcp/main/install.ps1 | iex`
+- Alternative via `mise` / Cargo:
+  - `mise use -g github:twelve-months/yandex-wordstat-mcp@latest`
+  - `cargo install --git https://github.com/twelve-months/yandex-wordstat-mcp.git --locked`
+- MCP command: `wordstat` with args `["mcp"]` (or local Streamable HTTP via `wordstat mcp --http --port 8787`, plus `server.json` manifest) and env `WORDSTAT_API_KEY`, `WORDSTAT_FOLDER_ID`, optional `WORDSTAT_MAX_COST_RUB_PER_HOUR`, `WORDSTAT_MAX_COST_RUB_PER_DAY`.
+- AI Agent 1-Prompt Setup & Uninstall: point your agent to `AGENTS.md` Section 0 (`https://github.com/twelve-months/yandex-wordstat-mcp/blob/main/AGENTS.md`). The agent installs `wordstat`, asks for credentials and optional budget caps, configures the active client, offers to add other detected clients (`Claude`, `Grok Build`, `Antigravity (agy)`, `Codex`, `Qwen Code`), verifies via `wordstat doctor`, and supports clean uninstall of MCP entries, the binary, and optional SQLite cache files.
+
+## CLI Subcommands (`wordstat --help` / `--lang en`)
+- `top`: popular and associated queries with intent classification (`transactional`, `commercial`, `informational`, `navigational`, `noise`), negative keywords (`-word`), `--dedupe-order` word-permutation folding without double counting, `billing.fetchedAt` UTC provenance, `--stdin` / `--file` / `--from-json` batching (preserving custom `input` fields), and `--region "<name or id>"`.
+- `dynamics`: period series (`daily`, `weekly`, `monthly`) with calendar alignment, seasonality ratio, `momChangePct`, `yoyChangePct`, `peakYoyChangePct` (multi-year peak volatility), `structuredVerdict` (`label`, `confidence`, `reasons`), sparklines, pure-Rust `charts-rs` `--svg <PATH|auto|dir>` export, `--from-json`, and multi-line terminal curves (`rasciigraph`). MCP supports `includePoints` auto-compaction (`>36` points omitted by default).
+- `regions`: regional and city demand distribution enriched with Russian names, `affinityIndex`, offline `--within-region` (`withinRegion`) parent-region drilldown (`0 RUB`), and `--from-json` batching.
+- `region find|tree|children|refresh`: free local lookup (`0 ₽`, `ё -> е` normalization) over Yandex's region hierarchy.
+- `cluster`: zero-cost local ad-group clustering by dominant modifiers with `dominantIntent` and `suggestedPageType` landing-page mapping (`--from-file` offline supported).
+- `report`: consulting report (`--exact-check`, `--devices-split`) with action-first verdict, Markdown + Mermaid `xychart-beta` charts, `charts-rs` `--svg <PATH|auto|dir>`, printable site-styled standalone `--html <PATH|auto|dir>` report (with `charts-rs` line/region charts, interactive offline traffic/revenue funnel calculator, Russian intent/verdict badges, and 12-item metric glossary), or terminal KPI/curve tables.
+- `compare`: 2..=20 phrases/brands OR one phrase across `--by-region` regions separately (Share of Search, optional `"!exact"`, YoY growth).
+- `diff` (MCP `demand_diff`): compares the last 2 stored SQLite snapshots (`top` or `regions`, `0 RUB` offline or `--refresh`) to spot new, dropped, rising, and falling queries/regions.
+- `exact`: Wordstat "матрёшка" checker (`broad` vs `"quoted"` vs `"!exact"` + optional 4th strict fixed-order tier `--strict-order` `"[!word]"`, inflation ratio).
+- `devices`: `desktop` vs `phone` vs `tablet` traffic split (`DEVICE_*`).
+- `export`: Excel & Yandex Direct CSV exporter (`--out`, `--minus-out`, UTF-8 BOM prepended, zero-cost `--from-file`).
+- `operator validate|build`: offline Yandex Wordstat operator (`+`, `!`, `""`, `[]`, `()`, `|`, `-`) validator & builder.
+- `raw`, `cache stats|clear|prune`, `budget`, `doctor`, `completions`, `mcp [--http]`.
+
+Global flags: `-o/--output <PATH|auto|dir>` (non-overwriting dated naming when `auto` or dir), `--format json|pretty|jsonl|csv|tsv|table|markdown`, `--color auto|always|never`, `--lang ru|en`, `--timeout-ms <MS>`, `--dry-run`, `--bom`, `--no-cache`, `--db <PATH>`, `-q/--quiet`. HTTP transport also honors standard `HTTPS_PROXY`, `HTTP_PROXY`, and `NO_PROXY` environment variables.
+
+## Modular Agent Skills & MCP Envelope
+- All 13 MCP responses wrap structured results uniformly with `"ok": true|false` and `"schemaVersion": 1`, carry `billing.fetchedAt` UTC provenance, and embed `Use when / Do not use for` routing hints to prevent wrong-tool calls.
+- 4 modular skills (plus `wordstat-operators.md` reference and `demand-report.md` template) live under `skills/` (`wordstat-research`, `wordstat-clustering`, `wordstat-competitors`, `wordstat-regional`) and install via `npx skills add twelve-months/yandex-wordstat-mcp` or Claude Code plugin manifests (`.claude-plugin/plugin.json` and `marketplace.json`).
+
+## Apple M3 Max Measured Startup & Memory Benchmarks
+- `wordstat` (`twelve-months`, Rust, stdio): `8.0 ms` median cold start, `12.1 MB` peak RSS (`9.7 ms` repeated cached CLI).
+- `977ADAM/yandex-wordstat-mcp-golang` (Go, HTTP): `13.4 ms` median, `16.8 MB` peak RSS.
+- `cododel/yandex-wordstat-mcp` (Bun/TS, stdio): `59.0 ms` median, `52.5 MB` peak RSS.
+- `askads/mcp-yandex-wordstat` (Node v26/TS, stdio): `151.7 ms` median, `82.1 MB` peak RSS.
+- `baltic-tea/yandex-wordstat-mcp` (Python 3.12, stdio): `627.1 ms` median, `107.0 MB` peak RSS.
+- `N1arko/yandex-wordstat-mcp` (Python): fails startup on clean `mcp>=1.0` (`ModuleNotFoundError`).
+- `marketscore/marketscore-wordstat-mcp` (Hosted SaaS proxy via `npx mcp-remote`): closed third-party OAuth backend with 6-12 times Yandex Cloud price markup, no standalone CLI, and no local SQLite cache or `diff`.
+- `stufently/yandex-mcp` (Node.js/Bun monorepo, 94 tools across 5 Yandex APIs): Wordstat package runs from source with session-only RAM region tree, auto-retries 5xx, no CLI, no disk SQLite diff, no spend caps, and no charts.
+- `zai-one/yandex-mcp` (Python/uv FastMCP suite, 127 tools across Direct/Metrika/Webmaster/Wordstat/Search/Audience): ~22k default session tokens unless filtered via `YANDEX_TOOLSETS`, no standalone Wordstat CLI, no SQLite diff, no RUB ledger, and no charts.
+
+## Pricing & Safety Guardrails
+- Official Search API v2 cost estimation in exact integer units inside SQLite: `topRequests` & `dynamics` = 0.02 RUB, `regions` = 0.05 RUB, `getRegionsTree` & SQLite cache hits = 0 RUB.
+- Optional hourly & daily spend caps (`WORDSTAT_MAX_COST_RUB_PER_HOUR`, `WORDSTAT_MAX_COST_RUB_PER_DAY`) enforced inside SQLite.
+- Agent skill guardrails (`SKILL.md` & `skills/`): require explicit user confirmation before batches of `>20` live API calls, and state region, devices, period, and `fetchedAt` timestamp alongside metrics.
+- Zero telemetry, zero retries on billed `5xx` unless `WORDSTAT_RETRY_BILLED=true`, strict loopback HTTP (`--http`) with `Origin` checks, SHA-256 verified installers, and zero personal data in artifacts.
+
+## Frequently Asked Questions (Summary)
+- Do end users need Rust, `mise`, Node.js, or Python? No. `install.sh` (macOS/Linux) and `install.ps1` (Windows PowerShell) download prebuilt binaries from GitHub Releases and verify `SHA256SUMS.txt` with zero dependencies.
+- How do historical demand diffs work? Live `top` and `regions` calls store up to 20 rolling snapshots per query key in SQLite; `wordstat diff` or MCP `demand_diff` compares the latest two snapshots (`0 RUB` offline, or with `--refresh`).
+- Why exact integer SQLite accounting? Integer accounting prevents float rounding drift, prints per-call cost to `stderr`, and enforces hard hourly and daily spend limits.
+- What does `--dry-run` do? It hashes payloads against local SQLite without network calls, reporting cached vs uncached requests and spend budget pass/fail.
+- How do Excel exports avoid garbled Cyrillic? `export --out` (or `--bom`) prepends a UTF-8 BOM to exported CSV files.
+- Are there differences installing `wordstat` across Antigravity (`agy`), Claude, or Grok Build? No. Install one binary and point any client to `wordstat mcp` (or optional local `wordstat mcp --http`).

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 twelve-months
+# SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+
+# 1. Block staging secret, database, or key files directly
+STAGED="$(git diff --cached --name-only)"
+for forbidden in .env .env.local key.json authorized_key.json secrets.json wordstat.db wordstat.sqlite wordstat.sqlite3; do
+  esc_forbidden="${forbidden//./\\.}"
+  if grep -qE "(^|/)${esc_forbidden}$" <<<"$STAGED"; then
+    echo "[BLOCKED] Нельзя коммитить '$forbidden' (секрет или локальная БД)!" >&2
+    exit 1
+  fi
+done
+if grep -qE "\.(sqlite|sqlite3|db)$" <<<"$STAGED"; then
+  echo "[BLOCKED] Нельзя коммитить файлы SQLite-баз!" >&2
+  exit 1
+fi
+
+# 2. Run license, SPDX header, and personal-path hygiene gate
+python3 "$ROOT/scripts/check_license.py"
+
+# 3. Run gitleaks on staged changes if installed
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --no-banner --redact
+fi
+
+# 4. Run Rust formatting check
+cargo fmt --all -- --check
+
+# 5. Run prose and config linters
+if command -v rumdl >/dev/null 2>&1; then
+  rumdl check README.md README.en.md SKILL.md CONTRIBUTING.md SECURITY.md AGENTS.md CODE_OF_CONDUCT.md
+fi
+
+if command -v taplo >/dev/null 2>&1; then
+  taplo lint
+fi

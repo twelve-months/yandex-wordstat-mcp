@@ -1,0 +1,5 @@
+offline = true
+exclude_path = ["target", ".git", ".vale"]
+remap = [
+  "https://searchapi.api.cloud.yandex.net http://127.0.0.1:0",
+]

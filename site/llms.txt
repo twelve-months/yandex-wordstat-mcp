@@ -1,0 +1,26 @@
+# yandex-wordstat-mcp (`wordstat`)
+
+> Быстрый CLI (`wordstat`) и локальный MCP-сервер на Rust для Яндекс Вордстата (Yandex Cloud Search API v2): кэш SQLite WAL, атомарный учёт и лимиты расходов, графики тренда в терминале и диаграммы Mermaid `xychart-beta` в чатах.
+
+Current version: v0.1.0
+License: PolyForm Strict 1.0.0 (source-available, free for noncommercial & personal use; commercial licensing: twelve.months.one.year@gmail.com)
+Website: https://twelve-months.github.io/yandex-wordstat-mcp/
+Repository: https://github.com/twelve-months/yandex-wordstat-mcp
+Releases: https://github.com/twelve-months/yandex-wordstat-mcp/releases
+
+## Key Capabilities
+- **13 Flat-Schema MCP Tools:** `top_requests` (supports `dedupeOrder` to fold word-order duplicates without double counting), `dynamics` (`structuredVerdict`, `momChangePct`, `peakYoyChangePct` peak volatility), `regions` (with `devices` & offline `withinRegion` parent drilldown), free offline `region_tree` / `find_region`, `cluster_phrases` (`dominantIntent` + `suggestedPageType`), `demand_report`, `compare_phrases` (also compares one phrase across multiple regions), `demand_diff` (SQLite snapshot diff), `exact_demand` (optional 4th tier `includeStrictOrder`), `validate_phrase`, `raw_request`, and `service_status`. Each exposes inline JSON Schema (no `$ref`), all 4 MCP tool annotations, model routing hints (`Use when / Do not use for`), `fetchedAt` provenance, and unified `ok` / `schemaVersion: 1` response envelopes. Ships `server.json` for MCP Registry, `.claude-plugin/{plugin,marketplace}.json` for Claude Code, and 4 modular Agent Skills (`skills/` with `references/` & `templates/`) requiring user confirmation above 20 live calls.
+- **5 Prompts & 2 Embedded Resources:** `consult_demand`, `semantic_core`, `seasonality_audit`, `competitor_compare`, and `regional_expansion`, plus `wordstat://guide/operators` and `wordstat://guide/metrics`.
+- **One static binary (`install.sh` / `install.ps1`):** Runs across Claude Desktop, Claude Code, Grok Build, Antigravity (`agy`), Codex CLI, and Qwen Code via `wordstat mcp`, plus optional loopback Streamable HTTP (`wordstat mcp --http --port 8787`), human region lookup (`--region "Москва"`), and `--timeout-ms`. Official installers (`install.sh` / `install.ps1` with `SHA256SUMS.txt`) need no Rust, `mise`, Node.js, or Python.
+- **Terminal Visuals, `charts-rs` SVG & Printable HTML Export:** 18 CLI subcommands with global `-o`/`--output`, non-overwriting `auto` / directory file naming (`YYYY-MM-DD_<slug>_<region>_<kind>.<ext>`), `--from-json` batching with `input` passthrough, pure-Rust `charts-rs` `--svg` trend charts & region bars, site-styled printable `--html` consulting reports with an offline funnel calculator and 12-item metric glossary, Unicode rounded tables (`comfy-table`), semantic ANSI colors (`anstyle`), multi-line ASCII trend curves (`rasciigraph`), sparklines, and Russian default `--help` with `--lang en` / `WORDSTAT_LANG=en`.
+- **Research & Media-Planning Workflows:** 2..=20 phrase or region Share of Search comparison (`compare` / `--by-region`), historical snapshot diff (`diff` / `demand_diff`), broad vs `"quoted"` vs `"!exact"` inflation check (`exact`), desktop/phone/tablet split (`devices`), adjacent `associations` upsells (`0 ₽`), `--dry-run` preflight cost preview, and Excel/Yandex Direct CSV export with UTF-8 `--bom` and minus-words file.
+- **Speed, Cache & Zero Telemetry:** 8.0 ms median cold start and 12.1 MB peak RSS on Apple Silicon (`9.7 ms` repeated CLI cache hit), SQLite WAL cache + atomic budget ledger, zero retries on billed `5xx`, strict SSRF boundary (`v2/wordstat/*`), zero telemetry, and >=95% line test coverage.
+
+## Links
+- [Full Technical Overview (llms-full.txt)](https://twelve-months.github.io/yandex-wordstat-mcp/llms-full.txt)
+- [Documentation (RU)](https://github.com/twelve-months/yandex-wordstat-mcp/blob/main/README.md)
+- [Documentation (EN)](https://github.com/twelve-months/yandex-wordstat-mcp/blob/main/README.en.md)
+- [License (PolyForm Strict 1.0.0)](https://github.com/twelve-months/yandex-wordstat-mcp/blob/main/LICENSE)
+- [Agent Playbook & Modular Skills (SKILL.md)](https://github.com/twelve-months/yandex-wordstat-mcp/blob/main/SKILL.md)
+- [Changelog (CHANGELOG.md)](https://github.com/twelve-months/yandex-wordstat-mcp/blob/main/CHANGELOG.md)
+- [AI Guardrails (AGENTS.md)](https://github.com/twelve-months/yandex-wordstat-mcp/blob/main/AGENTS.md)

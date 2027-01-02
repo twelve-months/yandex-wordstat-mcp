@@ -1,0 +1,22 @@
+{
+  "name": "yandex-wordstat-mcp",
+  "short_name": "wordstat",
+  "description": "Fast native CLI (wordstat) and MCP server in Rust for Yandex Wordstat (Search API v2) with SQLite cache, API spend limits, terminal curves, and Mermaid charts.",
+  "start_url": "/yandex-wordstat-mcp/",
+  "display": "standalone",
+  "background_color": "#f9f9f9",
+  "theme_color": "#f9f9f9",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

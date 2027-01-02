@@ -1,0 +1,6 @@
+exclude = ["target/**", ".vale/**", ".git/**"]
+
+[formatting]
+indent_entries = false
+reorder_keys = false
+allowed_blank_lines = 2

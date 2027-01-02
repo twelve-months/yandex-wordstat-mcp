@@ -1,0 +1,65 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.twelve-months/yandex-wordstat-mcp",
+  "title": "Yandex Wordstat MCP",
+  "description": "Fast native Rust CLI (wordstat) and MCP server for Yandex Wordstat (Yandex Cloud Search API v2): SQLite WAL cache, spend limits, demand diff, terminal curves, and Mermaid charts.",
+  "repository": {
+    "url": "https://github.com/twelve-months/yandex-wordstat-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://twelve-months.github.io/yandex-wordstat-mcp/",
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "cargo",
+      "identifier": "yandex-wordstat-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "WORDSTAT_API_KEY",
+          "description": "Yandex Cloud service account API key (yc.search-api.execute).",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true
+        },
+        {
+          "name": "WORDSTAT_IAM_TOKEN",
+          "description": "Temporary Yandex Cloud IAM Bearer token (alternative to WORDSTAT_API_KEY).",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true
+        },
+        {
+          "name": "WORDSTAT_FOLDER_ID",
+          "description": "Yandex Cloud folder ID.",
+          "isRequired": true,
+          "format": "string",
+          "isSecret": false
+        },
+        {
+          "name": "WORDSTAT_MAX_COST_RUB_PER_HOUR",
+          "description": "Optional hourly spending ceiling in RUB (must pair with daily cap).",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        },
+        {
+          "name": "WORDSTAT_MAX_COST_RUB_PER_DAY",
+          "description": "Optional 24-hour spending ceiling in RUB (>= hourly cap).",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

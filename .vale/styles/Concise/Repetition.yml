@@ -1,0 +1,6 @@
+extends: repetition
+message: "'%s' is repeated consecutively."
+level: error
+alpha: true
+tokens:
+  - '[^\s]+'

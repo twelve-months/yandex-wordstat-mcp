@@ -1,0 +1,14 @@
+---
+extends: default
+
+ignore: |
+  target/
+  .git/
+
+rules:
+  line-length:
+    max: 120
+    level: warning
+  document-start: disable
+  truthy:
+    allowed-values: ["true", "false", "on"]

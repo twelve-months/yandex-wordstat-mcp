@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="wordstat-version" content="0.1.0" />
+  <meta name="theme-color" content="#f9f9f9" />
+  <title>yandex-wordstat-mcp (wordstat) — быстрый CLI и MCP-сервер для Яндекс Вордстата на Rust</title>
+  <meta name="description" content="Быстрый CLI (wordstat) и MCP-сервер на Rust для Яндекс Вордстата (Search API v2): старт за 8 мс, установка без зависимостей (macOS, Linux, Windows), кэш SQLite WAL и снимки diff, лимиты расходов, графики, сравнение брендов, точная частотность и экспорт в Excel / Директ." />
+  <meta name="author" content="twelve-months" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+
+  <link rel="canonical" href="https://twelve-months.github.io/yandex-wordstat-mcp/" />
+  <link rel="alternate" hreflang="ru" href="https://twelve-months.github.io/yandex-wordstat-mcp/" />
+  <link rel="alternate" hreflang="en" href="https://twelve-months.github.io/yandex-wordstat-mcp/?lang=en" />
+  <link rel="alternate" hreflang="x-default" href="https://twelve-months.github.io/yandex-wordstat-mcp/" />
+  <link rel="alternate" type="text/plain" href="https://twelve-months.github.io/yandex-wordstat-mcp/llms.txt" title="LLMs.txt" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="yandex-wordstat-mcp" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:title" content="yandex-wordstat-mcp — быстрый CLI и MCP-сервер для Яндекс Вордстата" />
+  <meta property="og:description" content="Старт 8 мс, кэш SQLite WAL, история снимков diff, учёт расходов, --dry-run, ASCII-графики и Mermaid xychart-beta, 13 MCP-инструментов без телеметрии." />
+  <meta property="og:url" content="https://twelve-months.github.io/yandex-wordstat-mcp/" />
+  <meta property="og:image" content="https://twelve-months.github.io/yandex-wordstat-mcp/assets/og-image.png?v=6" />
+  <meta property="og:image:secure_url" content="https://twelve-months.github.io/yandex-wordstat-mcp/assets/og-image.png?v=6" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="yandex-wordstat-mcp CLI и MCP-сервер" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="yandex-wordstat-mcp — быстрый CLI и MCP-сервер на Rust" />
+  <meta name="twitter:description" content="Локальный SQLite-кэш, история снимков diff, контроль расходов, графики динамики, Share of Search и 13 MCP-инструментов." />
+  <meta name="twitter:image" content="https://twelve-months.github.io/yandex-wordstat-mcp/assets/og-image.png?v=6" />
+  <meta name="twitter:image:alt" content="yandex-wordstat-mcp — быстрый CLI и MCP-сервер для Яндекс Вордстата" />
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3" />
+  <link rel="icon" href="favicon.ico?v=3" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=3" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" type="image/avif" href="assets/hero-sculpture-440.avif?v=6" fetchpriority="high" />
+  <link rel="stylesheet" href="styles.css?v=10" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "yandex-wordstat-mcp",
+        "url": "https://twelve-months.github.io/yandex-wordstat-mcp/",
+        "inLanguage": ["ru", "en"],
+        "description": "Быстрый CLI (wordstat) и локальный MCP-сервер на Rust для Яндекс Вордстата (Search API v2): 13 MCP-инструментов, кэш SQLite WAL и снимки diff, установка без зависимостей (macOS, Linux, Windows)."
+      },
+      {
+        "@type": "WebPage",
+        "name": "yandex-wordstat-mcp (wordstat) — быстрый CLI и MCP-сервер для Яндекс Вордстата на Rust",
+        "url": "https://twelve-months.github.io/yandex-wordstat-mcp/",
+        "inLanguage": "ru",
+        "speakable": {
+          "@type": "SpeakableSpecification",
+          "cssSelector": [".hero-title", ".hero-subtitle", ".faq-answer"]
+        }
+      },
+      {
+        "@type": "Organization",
+        "name": "twelve-months",
+        "url": "https://github.com/twelve-months/yandex-wordstat-mcp",
+        "logo": "https://twelve-months.github.io/yandex-wordstat-mcp/assets/icon-512.png"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "yandex-wordstat-mcp",
+        "alternateName": "wordstat",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "macOS, Linux, Windows",
+        "softwareVersion": "0.1.0",
+        "datePublished": "2026-12-30",
+        "dateModified": "2027-01-02",
+        "author": {
+          "@type": "Organization",
+          "name": "twelve-months"
+        },
+        "keywords": "Яндекс Вордстат, Yandex Wordstat MCP, Yandex Cloud Search API v2, wordstat CLI, Share of Search, Streamable HTTP MCP, demand diff, MCP Registry, zero-dependency installer, SEO, Яндекс Директ, Rust MCP server",
+        "license": "https://github.com/twelve-months/yandex-wordstat-mcp/blob/main/LICENSE",
+        "downloadUrl": "https://github.com/twelve-months/yandex-wordstat-mcp/releases/latest",
+        "releaseNotes": "https://github.com/twelve-months/yandex-wordstat-mcp/releases",
+        "softwareRequirements": "Yandex Cloud Search API v2 key or IAM token",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "RUB"
+        },
+        "url": "https://twelve-months.github.io/yandex-wordstat-mcp/",
+        "codeRepository": "https://github.com/twelve-months/yandex-wordstat-mcp",
+        "featureList": [
+          "13 MCP tools with flat inline JSON Schema, 4 annotations, routing hints, ok/schemaVersion: 1 envelopes, 5 prompts, and 2 resources",
+          "Persistent SQLite WAL cache with fetchedAt provenance, rolling response snapshots for diff/demand_diff, and atomic budget ledger",
+          "Share of Search comparison across brands or regions (--by-region), offline --within-region / withinRegion parent drilldown, 4-tier frequency check (exact --strict-order), implicit duplicate folding (--dedupe-order), and device split (devices)",
+          "Multi-line terminal curves (rasciigraph), pure-Rust charts-rs SVG charts (--svg & regions bars), site-styled printable --html consulting reports (interactive funnel calculator, 12-item glossary, auto non-overwriting naming), and Mermaid xychart-beta markdown",
+          "Structured momentum verdict (structuredVerdict + momChangePct + peakYoyChangePct), dominantIntent + suggestedPageType mapping, Claude Code plugin (.claude-plugin/), and modular Agent Skills (skills/) with >20 live-call confirmation guardrails",
+          "Preflight cost estimator (--dry-run), global -o/--output, JSON batching (--from-json), and UTF-8 BOM CSV/minus export",
+          "Bilingual CLI help (Russian default / --lang en)",
+          "Zero-dependency installers (install.sh for macOS/Linux, install.ps1 for Windows) with SHA256SUMS.txt verification — no Rust, Node.js, or Python required",
+          "Optional loopback Streamable HTTP MCP (--http), MCP Registry server.json, HTTPS_PROXY support, LLM context caps (returnLimit / includePoints), and human region lookup (--region Москва)"
+        ]
+      },
+      {
+        "@type": "HowTo",
+        "name": "Как установить и подключить yandex-wordstat-mcp",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "Установить бинарный файл wordstat без зависимостей",
+            "text": "Rust, mise, Node.js и Python не требуются — install.sh (macOS/Linux) и install.ps1 (Windows) скачивают готовый бинарник с проверкой SHA256SUMS.txt; mise и cargo доступны как альтернатива."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Подключить к MCP-клиенту",
+            "text": "Укажите command: wordstat, args: [\"mcp\"] (или опциональный локальный Streamable HTTP через wordstat mcp --http --port 8787) и переменные WORDSTAT_API_KEY и WORDSTAT_FOLDER_ID в Claude, Grok Build, Antigravity (agy), Codex или Qwen Code (или передайте готовый промпт ИИ-агенту)."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Проверить конфигурацию бесплатно (0 RUB)",
+            "text": "Выполните wordstat doctor или вызовите MCP-инструмент service_status."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Как считается стоимость запросов и как работают лимиты расходов?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "В Search API v2 вызовы topRequests и dynamics стоят 0.02 ₽, regions — 0.05 ₽, а getRegionsTree и попадания в SQLite-кэш бесплатны (0 ₽). Программа ведёт точный целочисленный учёт в SQLite, печатает цену каждого вызова в stderr и останавливает запрос при превышении часового или суточного лимита. Навыки в SKILL.md и skills/ просят подтверждение перед пачками свыше 20 живых вызовов и всегда фиксируют регион, устройства, период и дату fetchedAt."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Зачем нужен флаг --dry-run перед выполнением команды?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Флаг --dry-run проверяет локальный кэш SQLite без выхода в сеть: заранее показывает, сколько запросов возьмётся из кэша за 0 ₽, сколько уйдёт в Yandex Cloud, ориентировочную стоимость и укладывается ли серия в бюджет."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Как устроены графики в терминале, SVG/HTML и ИИ-клиентах?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "В терминале (--format table) wordstat рисует таблицы со скруглёнными рамками, спарклайны и многострочные кривые динамики (rasciigraph). Для отчётов и пересылки сохраняйте векторный --svg (charts-rs) или печатный --html отчёт в стиле сайта с графиками, оффлайн-калькулятором воронки (0 ₽), словарём метрик и матрицей кластеров (аргумент auto даёт датированное имя без перезаписи), а в Antigravity (agy), Claude Desktop и GitHub уходит Markdown с Mermaid xychart-beta."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Как подключить wordstat к Antigravity (agy), Claude, Grok Build и CLI?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Один статический бинарник работает и в терминале (wordstat top ...), и как stdio MCP-сервер (wordstat mcp), и в локальном HTTP-режиме (wordstat mcp --http --port 8787). Установите его один раз через install.sh или install.ps1 и пропишите command: wordstat, args: [\"mcp\"] и ключи WORDSTAT_API_KEY и WORDSTAT_FOLDER_ID в любом клиенте."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Чем полезна команда wordstat exact (матрёшка частотности)?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Обычный Вордстат суммирует все вложенные словоформы и шлейфы. Команда exact (и MCP-инструмент exact_demand) одновременно замеряет широкую фразу, точную длину в кавычках (\"...\"), точную словоформу (\"!...\") и опционально фиксированный порядок слов (--strict-order, \"[!...]\") — сразу виден реальный масштаб раздутия."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Как переключить язык справки --help в терминале?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "По умолчанию wordstat --help выводит справку на русском языке. Передайте --lang en или задайте WORDSTAT_LANG=en в окружении, чтобы переключить справку на английский."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Как открыть экспортированную семантику в Excel без кракозябр?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Команда export --out semantics.csv (или глобальный флаг --bom с --format csv/tsv) сама добавляет маркер UTF-8 BOM, поэтому кириллица открывается в Excel без проблем и сразу готова к загрузке в Яндекс Директ."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Есть ли в бинарнике телеметрия или передача ключей на сторону?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Нет. Код открыт для аудита и бесплатного некоммерческого использования под лицензией PolyForm Strict 1.0.0. Запросы уходят только на заданный Search API endpoint с проверкой пути от SSRF, кэш и биллинг лежат локально в SQLite, а stdout в режиме MCP отдан строго под JSON-RPC 2.0."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Нужно ли устанавливать Rust, mise, Node.js или Python?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Нет. Установщики install.sh (macOS / Linux) и install.ps1 (Windows PowerShell) скачивают готовый нативный бинарник с GitHub Releases и проверяют SHA256SUMS.txt без сторонних зависимостей. Установка через mise или cargo остаётся опциональной."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Как отслеживать рост и падение спроса относительно прошлых замеров?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Каждый живой вызов topRequests и regions сохраняет снимок в SQLite (до 20 версий на ключ). Команда wordstat diff и MCP-инструмент demand_diff бесплатно (0 ₽) сравнивают два последних снимка, либо обновляют их через --refresh, и показывают новые, выбывшие, растущие и падающие фразы или регионы."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" data-scroll-top>
+        <svg class="brand-mark" width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 13.4Q16.5 11.8 26 5.4" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"/><line x1="6" y1="22.2" x2="6" y2="26.4" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"/><line x1="16" y1="19.5" x2="16" y2="26.4" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"/><line x1="26" y1="14.2" x2="26" y2="26.4" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"/></svg>
+        <span>yandex-wordstat-mcp</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Основная навигация" data-i18n-aria="navAria">
+        <a href="#scenarios" data-i18n="navScenarios">Сценарии</a>
+        <a href="#features" data-i18n="navFeatures">Возможности</a>
+        <a href="#benchmarks" data-i18n="navBench">Скорость</a>
+        <a href="#compare" data-i18n="navCompare">Сравнение</a>
+        <a href="#faq">FAQ</a>
+        <a href="#install" data-i18n="navInstall">Установка</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Язык сайта" data-i18n-aria="langAria">
+          <button type="button" class="lang-btn is-active" data-set-lang="ru" aria-pressed="true" aria-label="Русский">RU</button>
+          <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false" aria-label="English">EN</button>
+        </div>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Открыть меню" data-i18n-aria="menuOpenAria" aria-expanded="false" aria-controls="mobile-overlay">
+          <span class="menu-line"></span>
+          <span class="menu-line"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-overlay" id="mobile-overlay" hidden>
+    <div class="mobile-sheet" role="dialog" aria-modal="true" aria-label="Меню навигации" data-i18n-aria="mobileNavAria">
+      <div class="mobile-sheet-head">
+        <span class="mobile-sheet-brand">
+          <svg class="brand-mark" width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 13.4Q16.5 11.8 26 5.4" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"/><line x1="6" y1="22.2" x2="6" y2="26.4" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"/><line x1="16" y1="19.5" x2="16" y2="26.4" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"/><line x1="26" y1="14.2" x2="26" y2="26.4" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"/></svg>
+          <span>yandex-wordstat-mcp</span>
+        </span>
+        <button type="button" class="mobile-close" id="mobile-close" aria-label="Закрыть меню" data-i18n-aria="menuCloseAria">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="mobile-grid-2 mobile-top-links">
+        <a href="#scenarios" data-i18n="navScenarios">Сценарии</a>
+        <a href="#features" data-i18n="navFeatures">Возможности</a>
+        <a href="#compare" data-i18n="navCompare">Сравнение</a>
+        <a href="#install" data-i18n="navInstall">Установка</a>
+      </div>
+
+      <div class="mobile-group-label" data-i18n="mobResLabel">Ресурсы</div>
+      <div class="mobile-grid-2">
+        <a class="mobile-tile" href="#docs">
+          <span class="mobile-tile-icon" style="color:#fb923c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+          <span data-i18n="navDocs">Документация</span>
+        </a>
+        <a class="mobile-tile" href="#faq">
+          <span class="mobile-tile-icon" style="color:#38bdf8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+          <span>FAQ</span>
+        </a>
+        <a class="mobile-tile" href="#benchmarks">
+          <span class="mobile-tile-icon" style="color:#3b82f6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+          <span data-i18n="navBench">Скорость</span>
+        </a>
+        <a class="mobile-tile" href="https://github.com/twelve-months/yandex-wordstat-mcp" target="_blank" rel="noopener noreferrer">
+          <span class="mobile-tile-icon" style="color:#e4e4e7" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></span>
+          <span>GitHub</span>
+        </a>
+      </div>
+
+      <div class="mobile-group-label" data-i18n="mobInstallLabel">Подключить</div>
+      <div class="mobile-grid-2">
+        <a class="mobile-tile is-compact" data-release-link href="https://github.com/twelve-months/yandex-wordstat-mcp/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">
+          <span class="mobile-tile-icon is-install" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+          <span class="mobile-tile-meta">
+            <span>Releases <span data-version="prefix">v0.1.0</span></span>
+            <span class="mobile-tile-sub">macOS · Linux · Windows</span>
+          </span>
+        </a>
+        <a class="mobile-tile is-compact" href="#install">
+          <span class="mobile-tile-icon is-install" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>
+          <span class="mobile-tile-meta">
+            <span>CLI &amp; MCP</span>
+            <span class="mobile-tile-sub" data-i18n="mobAiSub">Antigravity (agy) · Claude · Grok Build</span>
+          </span>
+        </a>
+      </div>
+
+      <div class="mobile-sheet-lang">
+        <div class="lang-switch" role="group" aria-label="Язык сайта" data-i18n-aria="langAria">
+          <button type="button" class="lang-btn is-active" data-set-lang="ru" aria-pressed="true" aria-label="Русский">RU</button>
+          <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false" aria-label="English">EN</button>
+        </div>
+        <span data-version="prefix">v0.1.0</span>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <picture class="hero-sculpture">
+          <source type="image/avif" srcset="assets/hero-sculpture-440.avif?v=6" />
+          <source type="image/webp" srcset="assets/hero-sculpture-440.webp?v=6" />
+          <img src="assets/hero-sculpture-440.png?v=6" width="164" height="164" fetchpriority="high" decoding="sync" alt="yandex-wordstat-mcp" />
+        </picture>
+
+        <h1 class="hero-title">
+          <span class="hero-title-static" data-i18n="heroStatic">MCP Яндекс Вордстат</span>
+          <span class="hero-title-phrase" id="hero-phrase" aria-live="polite"><span class="hero-phrase-item is-current">для CLI и ИИ-агентов</span></span>
+        </h1>
+        <p class="hero-subtitle" data-i18n="heroSubtitle">
+          Быстрый CLI (<code>wordstat</code>) и MCP-сервер на Rust для Search API v2: кэширует ответы в SQLite WAL, держит лимиты расходов, строит графики, сравнивает бренды и выгружает ядро в Excel и Яндекс Директ.
+        </p>
+
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#install">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            <span data-i18n="ctaHeroInstall">Установить</span>
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/twelve-months/yandex-wordstat-mcp" target="_blank" rel="noopener noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            <span>GitHub</span>
+          </a>
+        </div>
+
+        <div class="hero-specs">
+          <a class="spec-link" data-release-link href="https://github.com/twelve-months/yandex-wordstat-mcp/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer"><span data-version="prefix">v0.1.0</span></a>
+          <span class="spec-dot" aria-hidden="true">·</span>
+          <span data-i18n="spec1">PolyForm Strict 1.0.0 · macOS · Linux · Windows</span>
+          <span class="spec-dot" aria-hidden="true">·</span>
+          <span data-i18n="spec2">8.0 мс старт · 12.1 МБ ОЗУ</span>
+          <span class="spec-dot" aria-hidden="true">·</span>
+          <span data-i18n="spec3">13 MCP-инструментов · Без телеметрии</span>
+        </div>
+
+        <div class="showcase-wrap" id="scenarios">
+          <div class="terminal-stage" role="region" aria-label="Живые примеры вывода wordstat" data-i18n-aria="showcaseAria">
+            <div class="terminal-topbar">
+              <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <div class="terminal-cmd" id="term-cmd-bar"><span class="cmd-prompt">$</span><span id="term-cmd-text"></span></div>
+              <div class="terminal-meta-actions">
+                <span class="terminal-cost-badge" id="term-cost-badge"></span>
+                <button type="button" class="terminal-copy-btn" id="term-copy-btn" data-i18n="copyBtn">Копировать</button>
+              </div>
+            </div>
+            <div class="terminal-body">
+              <pre class="terminal-pre" id="term-pre"></pre>
+            </div>
+            <div class="terminal-stderr" id="term-stderr"></div>
+          </div>
+
+          <p class="showcase-caption">
+            <strong id="cap-title">Динамика и кривая спроса</strong>
+            <span id="cap-desc">Автовыравнивание дат, спарклайн, индекс сезонности и многострочный ASCII-график</span>
+          </p>
+
+          <div class="scenario-tabs-scroll" id="scenario-tabs-scroll">
+            <div class="compare-tabs" role="tablist" aria-label="Сценарии работы CLI и MCP" data-i18n-aria="scenarioTabsAria">
+              <button type="button" class="compare-tab is-active" data-scenario="dynamics" role="tab" aria-selected="true" data-i18n="scTabDyn">Динамика</button>
+              <button type="button" class="compare-tab" data-scenario="diff" role="tab" aria-selected="false" data-i18n="scTabDiff">Сдвиги (diff)</button>
+              <button type="button" class="compare-tab" data-scenario="compare" role="tab" aria-selected="false" data-i18n="scTabCmp">Сравнение</button>
+              <button type="button" class="compare-tab" data-scenario="top" role="tab" aria-selected="false" data-i18n="scTabTop">Топ и минус</button>
+              <button type="button" class="compare-tab" data-scenario="exact" role="tab" aria-selected="false" data-i18n="scTabExact">Матрёшка "!"</button>
+              <button type="button" class="compare-tab" data-scenario="devices" role="tab" aria-selected="false" data-i18n="scTabDev">Устройства</button>
+              <button type="button" class="compare-tab" data-scenario="dryrun" role="tab" aria-selected="false">Dry-Run (0 ₽)</button>
+              <button type="button" class="compare-tab" data-scenario="report_md" role="tab" aria-selected="false" data-i18n="scTabReport">Отчёт + Mermaid</button>
+              <button type="button" class="compare-tab" data-scenario="export_csv" role="tab" aria-selected="false" data-i18n="scTabExport">Экспорт CSV</button>
+              <button type="button" class="compare-tab" data-scenario="mcp" role="tab" aria-selected="false">MCP JSON-RPC</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="bentoHeading">Аналитика спроса, графика и контроль бюджета из коробки</h2>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card">
+            <div class="bento-stage" aria-hidden="true">
+              <div class="ui-pill-card">
+                <div class="ui-row">
+                  <span>wordstat (Rust)</span>
+                  <span class="ui-mono">8.0 ms · 12.1 MB</span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-muted">Python / Node.js</span>
+                  <span class="ui-mono ui-muted">152–627 ms</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 class="bento-title" data-i18n="b1Title">Холодный старт за 8 мс</h3>
+              <p class="bento-text" data-i18n="b1Text">Медиана запуска MCP на Apple Silicon — 8.0 мс при 12.1 МБ ОЗУ, без Node.js и Python venv.</p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-stage" aria-hidden="true">
+              <div class="ui-pill-card">
+                <div class="ui-row">
+                  <span>SQLite WAL + snapshots</span>
+                  <span class="ui-switch is-on"></span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-muted" data-i18n="uiCacheHit">Повтор / diff</span>
+                  <span class="ui-mono">0.00 ₽</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 class="bento-title" data-i18n="b2Title">Кэш SQLite WAL и снимки diff</h3>
+              <p class="bento-text" data-i18n="b2Text">Повторы берутся из кэша за 0 ₽. База хранит до 20 снимков на запрос, чтобы wordstat diff показывал сдвиги.</p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-stage" aria-hidden="true">
+              <div class="ui-pill-card">
+                <div class="ui-row">
+                  <span class="ui-mono">0.02 ₽ · 1h / 24h</span>
+                  <span class="ui-dot"></span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-muted">--dry-run</span>
+                  <span class="ui-mono">0 API · preflight</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 class="bento-title" data-i18n="b3Title">Лимиты трат и --dry-run</h3>
+              <p class="bento-text" data-i18n="b3Text">Считает бюджет точно без потерь на округлении, пишет цену вызова в stderr и спрашивает подтверждение выше 20 живых запросов.</p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-stage" aria-hidden="true">
+              <div class="ui-chart-capsule">
+                <span class="ui-dot is-blue"></span>
+                <span class="ui-spark">▃▂▂▁▂▄▆█▇</span>
+                <span class="ui-mono">xychart-beta</span>
+              </div>
+              <div class="ui-chip-group">
+                <span class="ui-mini-chip">rasciigraph · charts-rs · SVG · Mermaid</span>
+              </div>
+            </div>
+            <div>
+              <h3 class="bento-title" data-i18n="b4Title">Графики в терминале, SVG и чатах</h3>
+              <p class="bento-text" data-i18n="b4Text">Кривые CLI, векторный SVG (charts-rs), печатный --html отчёт с калькулятором воронки 0 ₽ и словарём метрик, плюс Mermaid.</p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-stage" aria-hidden="true">
+              <div class="ui-pill-card">
+                <div class="ui-row">
+                  <span>Philips · Share</span>
+                  <span class="ui-mono">50.4%</span>
+                </div>
+                <div class="ui-row">
+                  <span>DeLonghi · YoY</span>
+                  <span class="ui-mono">+30.9%</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 class="bento-title" data-i18n="b5Title">Сравнение брендов и регионов</h3>
+              <p class="bento-text" data-i18n="b5Text">Доля спроса (--by-region), фильтр областей --within-region за 0 ₽, точная «!» и волатильность пиков YoY.</p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-stage" aria-hidden="true">
+              <div class="ui-seg">
+                <span class="is-on">broad</span>
+                <span>"quoted"</span>
+                <span>"[!exact]"</span>
+              </div>
+              <div class="ui-chip-group">
+                <span class="ui-mini-chip">desktop · phone · tablet</span>
+              </div>
+            </div>
+            <div>
+              <h3 class="bento-title" data-i18n="b6Title">Матрёшка «!» и срез устройств</h3>
+              <p class="bento-text" data-i18n="b6Text">Показывает раздутие спроса до строгого порядка слов (--strict-order) и делит трафик между ПК, телефонами и планшетами.</p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-stage" aria-hidden="true">
+              <div class="ui-pill-card">
+                <div class="ui-row">
+                  <span class="ui-mono">associations</span>
+                  <span class="ui-mono">0 ₽</span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-mono ui-muted">-бесплатно -своими</span>
+                  <span class="ui-dot"></span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 class="bento-title" data-i18n="b7Title">Смежный спрос и минус-слова</h3>
+              <p class="bento-text" data-i18n="b7Text">Размечает интент, схлопывает дубли порядка слов (--dedupe-order), собирает минус-слова и идеи допродажи из associations (0 ₽).</p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-stage" aria-hidden="true">
+              <div class="ui-chip-group">
+                <span class="ui-mini-chip">json</span>
+                <span class="ui-mini-chip">csv --bom</span>
+                <span class="ui-mini-chip">--svg / --html</span>
+                <span class="ui-mini-chip">--from-json / -o</span>
+              </div>
+              <div class="ui-pill-card">
+                <div class="ui-row">
+                  <span class="ui-mono">direct.csv + report.html</span>
+                  <span class="ui-dot is-blue"></span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 class="bento-title" data-i18n="b8Title">Экспорт с UTF-8 BOM, SVG и HTML</h3>
+              <p class="bento-text" data-i18n="b8Text">7 форматов вывода, пакетный --from-json, сохранение через -o и --html auto без перезаписи, --svg и BOM CSV.</p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-stage" aria-hidden="true">
+              <div class="ui-pill-card">
+                <div class="ui-row">
+                  <span class="ui-mono">--lang ru / en</span>
+                  <span class="ui-switch is-on"></span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-muted">zsh · bash · fish</span>
+                  <span class="ui-mono">completions</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 class="bento-title" data-i18n="b9Title">Русский и английский --help</h3>
+              <p class="bento-text" data-i18n="b9Text">Справка открывается на русском, а по --lang en или WORDSTAT_LANG=en переключается на английский; есть автодополнение оболочки.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="mcp">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="hlHeading">Надёжный MCP-слой и защита от ошибок API</h2>
+        </div>
+
+        <div class="highlight-grid">
+          <article class="highlight-card">
+            <div class="highlight-canvas" aria-hidden="true">
+              <div class="highlight-window">
+                <div class="highlight-win-head">
+                  <span>MCP stdio &amp; HTTP · server.json</span>
+                  <span class="ui-muted">13 tools · 5 prompts</span>
+                </div>
+                <div class="highlight-cmd"><span class="ui-dot"></span><span>top_requests · dynamics · demand_diff</span></div>
+                <div class="highlight-cmd"><span class="ui-dot is-blue"></span><span>compare_phrases (--by-region) · report</span></div>
+                <div class="highlight-cmd"><span class="ui-dot"></span><span>schemaVersion · returnLimit · 0 $ref</span></div>
+              </div>
+            </div>
+            <div class="highlight-meta">
+              <h3 class="bento-title" data-i18n="hl1Title">13 плоских инструментов и HTTP-режим</h3>
+              <p class="bento-text" data-i18n="hl1Text">Схемы inline без $ref, подсказки маршрутизации для ИИ, возврат fetchedAt и ok + schemaVersion: 1, навыки в .claude-plugin/ и режим --http.</p>
+            </div>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-canvas is-alt" aria-hidden="true">
+              <div class="highlight-window">
+                <div class="highlight-win-head">
+                  <span data-i18n="uiRetryHead">Защита квот и списаний</span>
+                  <span class="ui-switch is-on"></span>
+                </div>
+                <div class="ui-row">
+                  <span>429 Rate-Limit + Retry-After</span>
+                  <span class="ui-mono">Retry</span>
+                </div>
+                <div class="ui-row">
+                  <span data-i18n="uiNo5xx">Билл-опасные 5xx по умолч.</span>
+                  <span class="ui-mono ui-muted">No-Retry</span>
+                </div>
+                <div class="ui-row">
+                  <span>SSRF Guard (v2/wordstat/*)</span>
+                  <span class="ui-mono">Enforced</span>
+                </div>
+              </div>
+            </div>
+            <div class="highlight-meta">
+              <h3 class="bento-title" data-i18n="hl2Title">Безопасные ретраи и SSRF-щит</h3>
+              <p class="bento-text" data-i18n="hl2Text">Повторяет лимит 429 с одной оплатой и не трогает платные 5xx по умолчанию, пуская raw_request только в v2/wordstat/*.</p>
+            </div>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-canvas is-alt" aria-hidden="true">
+              <div class="highlight-window">
+                <div class="highlight-win-head">
+                  <span data-i18n="uiOpsHead">Операторы, даты и ё→е</span>
+                  <span class="ui-muted">0 ₽ оффлайн</span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-mono">validate_phrase · + ! "" [] () |</span>
+                  <span class="ui-mono">OK</span>
+                </div>
+                <div class="ui-row">
+                  <span data-i18n="uiDatesRow">Выравнивание weekly / monthly</span>
+                  <span class="ui-mono">Auto</span>
+                </div>
+                <div class="ui-row">
+                  <span data-i18n="uiRegionsRow">Поиск регионов («Королев» → 20728)</span>
+                  <span class="ui-mono">0 ₽</span>
+                </div>
+              </div>
+            </div>
+            <div class="highlight-meta">
+              <h3 class="bento-title" data-i18n="hl3Title">Пре-валидатор Вордстата</h3>
+              <p class="bento-text" data-i18n="hl3Text">Ловит запрещённые в dynamics операторы до запроса, выравнивает календарные недели/месяцы и находит --region "Москва" по имени (ё→е) за 0 ₽.</p>
+            </div>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-canvas" aria-hidden="true">
+              <div class="highlight-window">
+                <div class="highlight-win-head">
+                  <span>Zero Telemetry · Verified Rust</span>
+                  <span class="ui-muted">≥95% cov</span>
+                </div>
+                <div class="highlight-cmd"><span class="ui-dot"></span><span>0 unwrap() / panic!() / unsafe in src</span></div>
+                <div class="highlight-cmd"><span class="ui-dot"></span><span>proto3 int64 string/num tolerant</span></div>
+                <div class="highlight-cmd"><span class="ui-dot is-blue"></span><span>mise check · clippy · deny · gitleaks</span></div>
+              </div>
+            </div>
+            <div class="highlight-meta">
+              <h3 class="bento-title" data-i18n="hl4Title">Надёжность и ноль телеметрии</h3>
+              <p class="bento-text" data-i18n="hl4Text">Покрытие кода тестами ≥95%, чистый stdout под JSON-RPC, проверка лицензий и ни байта телеметрии.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="benchmarks">
+      <div class="container">
+        <div class="bench-banner">
+          <div class="section-header" style="margin-bottom:0">
+            <h2 class="section-title" data-i18n="benchHeading">Реальные замеры на Apple M3 Max</h2>
+            <p class="section-desc" data-i18n="benchDesc">Холодный старт MCP-сервера до ответа initialize/tools (медиана из 10 прогонов) и пиковая память RSS процесса.</p>
+          </div>
+          <div class="bench-pills">
+            <span class="bench-pill" data-i18n="benchPill1">8.0 мс холодный старт</span>
+            <span class="bench-pill" data-i18n="benchPill2">12.1 МБ пик RSS</span>
+            <span class="bench-pill" data-i18n="benchPill3">9.7 мс повторный CLI из кэша</span>
+            <span class="bench-pill" data-i18n="benchPill4">До 78 раз быстрее Python</span>
+          </div>
+          <div class="bench-card">
+            <div class="bench-card-head">
+              <span data-i18n="benchTableCol">MCP-сервер (протокол / рантайм)</span>
+              <span data-i18n="benchMetricCol">Медиана старта · Пик RSS</span>
+            </div>
+            <div class="bench-row is-winner">
+              <span class="bench-name">twelve-months/yandex-wordstat-mcp (Rust stdio)</span>
+              <div class="bench-track"><div class="bench-fill" style="width:2.5%"></div></div>
+              <span class="bench-metrics">8.0 ms · 12.1 MB</span>
+            </div>
+            <div class="bench-row">
+              <span class="bench-name">977ADAM/yandex-wordstat-mcp-golang (Go HTTP)</span>
+              <div class="bench-track"><div class="bench-fill" style="width:4%"></div></div>
+              <span class="bench-metrics">13.4 ms · 16.8 MB</span>
+            </div>
+            <div class="bench-row">
+              <span class="bench-name">cododel/yandex-wordstat-mcp (Bun stdio)</span>
+              <div class="bench-track"><div class="bench-fill" style="width:11%"></div></div>
+              <span class="bench-metrics">59.0 ms · 52.5 MB</span>
+            </div>
+            <div class="bench-row">
+              <span class="bench-name">askads/mcp-yandex-wordstat (Node stdio)</span>
+              <div class="bench-track"><div class="bench-fill" style="width:26%"></div></div>
+              <span class="bench-metrics">151.7 ms · 82.1 MB</span>
+            </div>
+            <div class="bench-row">
+              <span class="bench-name">baltic-tea/yandex-wordstat-mcp (Py stdio)</span>
+              <div class="bench-track"><div class="bench-fill" style="width:100%"></div></div>
+              <span class="bench-metrics">627.1 ms · 107.0 MB</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="compare">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="compareTitle">Сравнение с аналогами на GitHub</h2>
+          <p class="compare-note" data-i18n="compareDisclaimer">Техническое сравнение по скорости запуска, защите бюджета, аналитике и CLI</p>
+        </div>
+
+        <div class="compare-tabs-scroll" id="compare-tabs-scroll">
+          <div class="compare-tabs" role="tablist" aria-label="Сравнение с альтернативами" data-i18n-aria="compareTabsAria">
+            <button type="button" class="compare-tab is-active" data-cmp-tab="askads" role="tab" aria-selected="true">askads (Node/TS)</button>
+            <button type="button" class="compare-tab" data-cmp-tab="baltic" role="tab" aria-selected="false">baltic-tea (Python)</button>
+            <button type="button" class="compare-tab" data-cmp-tab="cododel" role="tab" aria-selected="false">cododel (Bun/TS)</button>
+            <button type="button" class="compare-tab" data-cmp-tab="adam" role="tab" aria-selected="false">977ADAM (Go HTTP)</button>
+            <button type="button" class="compare-tab" data-cmp-tab="n1arko" role="tab" aria-selected="false">N1arko (Python)</button>
+            <button type="button" class="compare-tab" data-cmp-tab="marketscore" role="tab" aria-selected="false">marketscore (SaaS)</button>
+            <button type="button" class="compare-tab" data-cmp-tab="stufently" role="tab" aria-selected="false">stufently (Node)</button>
+            <button type="button" class="compare-tab" data-cmp-tab="zai" role="tab" aria-selected="false">zai-one (Python)</button>
+          </div>
+        </div>
+
+        <div class="compare-card" id="compare-card">
+          <div class="compare-columns" id="compare-columns"></div>
+        </div>
+
+        <div class="compare-toggle-bar">
+          <button type="button" class="compare-toggle-btn" id="compare-toggle-btn" aria-expanded="false" aria-controls="compare-columns">
+            <span id="compare-toggle-label" data-i18n="cmpShowFull">Показать подробное сравнение</span>
+            <svg class="compare-toggle-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="faqTitle">Частые вопросы</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary><span data-i18n="faq1Q">Как считается стоимость запросов и как работают лимиты расходов?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <p class="faq-answer" data-i18n="faq1A">В Search API v2 вызовы topRequests и dynamics стоят 0.02 ₽, regions — 0.05 ₽, а getRegionsTree и попадания в SQLite-кэш бесплатны (0 ₽). Программа ведёт точный целочисленный учёт в SQLite, печатает цену каждого вызова в stderr и останавливает запрос при превышении часового или суточного лимита. Навыки в SKILL.md и skills/ просят подтверждение перед пачками свыше 20 живых вызовов и всегда фиксируют регион, устройства, период и дату fetchedAt.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary><span data-i18n="faq2Q">Зачем нужен флаг --dry-run перед выполнением команды?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <p class="faq-answer" data-i18n="faq2A">Флаг --dry-run проверяет локальный кэш SQLite без выхода в сеть: заранее показывает, сколько запросов возьмётся из кэша за 0 ₽, сколько уйдёт в Yandex Cloud, ориентировочную стоимость и укладывается ли серия в бюджет.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary><span data-i18n="faq3Q">Как устроены графики в терминале, SVG/HTML и ИИ-клиентах?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <p class="faq-answer" data-i18n="faq3A">В терминале (--format table) wordstat рисует таблицы со скруглёнными рамками, спарклайны и многострочные кривые динамики (rasciigraph). Для отчётов и пересылки сохраняйте векторный --svg (charts-rs) или печатный --html отчёт в стиле сайта с графиками, оффлайн-калькулятором воронки (0 ₽), словарём метрик и матрицей кластеров (аргумент auto даёт датированное имя без перезаписи), а в Antigravity (agy), Claude Desktop и GitHub уходит Markdown с Mermaid xychart-beta.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary><span data-i18n="faq4Q">Как подключить wordstat к Antigravity (agy), Claude, Grok Build и CLI?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <p class="faq-answer" data-i18n="faq4A">Один статический бинарник работает и в терминале (wordstat top ...), и как stdio MCP-сервер (wordstat mcp), и в локальном HTTP-режиме (wordstat mcp --http --port 8787). Установите его один раз через install.sh или install.ps1 и пропишите command: wordstat, args: ["mcp"] и ключи WORDSTAT_API_KEY и WORDSTAT_FOLDER_ID в любом клиенте.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary><span data-i18n="faq5Q">Чем полезна команда wordstat exact (матрёшка частотности)?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <p class="faq-answer" data-i18n="faq5A">Обычный Вордстат суммирует все вложенные словоформы и шлейфы. Команда exact (и MCP-инструмент exact_demand) одновременно замеряет широкую фразу, точную длину в кавычках ("..."), точную словоформу ("!...") и опционально фиксированный порядок слов (--strict-order, "[!...]") — сразу виден реальный масштаб раздутия.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary><span data-i18n="faq6Q">Как переключить язык справки --help в терминале?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <p class="faq-answer" data-i18n="faq6A">По умолчанию wordstat --help выводит справку на русском языке. Передайте --lang en или задайте WORDSTAT_LANG=en в окружении, чтобы переключить справку на английский.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary><span data-i18n="faq7Q">Как открыть экспортированную семантику в Excel без кракозябр?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <p class="faq-answer" data-i18n="faq7A">Команда export --out semantics.csv (или глобальный флаг --bom с --format csv/tsv) сама добавляет маркер UTF-8 BOM, поэтому кириллица открывается в Excel без проблем и сразу готова к загрузке в Яндекс Директ.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary><span data-i18n="faq8Q">Есть ли в бинарнике телеметрия или передача ключей на сторону?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <p class="faq-answer" data-i18n="faq8A">Нет. Код открыт для аудита и бесплатного некоммерческого использования под лицензией PolyForm Strict 1.0.0. Запросы уходят только на заданный Search API endpoint с проверкой пути от SSRF, кэш и биллинг лежат локально в SQLite, а stdout в режиме MCP отдан строго под JSON-RPC 2.0.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary><span data-i18n="faq9Q">Нужно ли устанавливать Rust, mise, Node.js или Python?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <p class="faq-answer" data-i18n="faq9A">Нет. Установщики install.sh (macOS / Linux) и install.ps1 (Windows PowerShell) скачивают готовый нативный бинарник с GitHub Releases и проверяют SHA256SUMS.txt без сторонних зависимостей. Установка через mise или cargo остаётся опциональной.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary><span data-i18n="faq10Q">Как отслеживать рост и падение спроса относительно прошлых замеров?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <p class="faq-answer" data-i18n="faq10A">Каждый живой вызов topRequests и regions сохраняет снимок в SQLite (до 20 версий на ключ). Команда wordstat diff и MCP-инструмент demand_diff бесплатно (0 ₽) сравнивают два последних снимка, либо обновляют их через --refresh, и показывают новые, выбывшие, растущие и падающие фразы или регионы.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="docs">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="docsTitle">Документация и гайды</h2>
+          <p class="section-desc" data-i18n="docsDesc">Полная документация на русском и английском, инструкции для ИИ-агентов и правила качества.</p>
+        </div>
+
+        <div class="docs-list" id="docs-grid"></div>
+      </div>
+    </section>
+
+    <section class="section install-section" id="install">
+      <div class="container">
+        <div class="install-hero">
+          <h2 class="section-title install-title" data-i18n="ctaBottomTitle">Установить wordstat за минуту</h2>
+          <p class="section-desc" data-i18n="installDesc">Ставится одной командой (install.sh / install.ps1), через mise или cargo; ИИ-агент настроит всё за 1 промпт.</p>
+
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="https://github.com/twelve-months/yandex-wordstat-mcp" target="_blank" rel="noopener noreferrer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+              <span>GitHub</span>
+            </a>
+          </div>
+
+          <div class="hero-specs">
+            <a class="spec-link" data-release-link href="https://github.com/twelve-months/yandex-wordstat-mcp/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer"><span data-version="prefix">v0.1.0</span></a>
+            <span class="spec-dot" aria-hidden="true">·</span>
+            <span data-i18n="spec1">PolyForm Strict 1.0.0 · macOS · Linux · Windows</span>
+            <span class="spec-dot" aria-hidden="true">·</span>
+            <span data-i18n="spec2">8.0 мс старт · 12.1 МБ ОЗУ</span>
+            <span class="spec-dot" aria-hidden="true">·</span>
+            <span data-i18n="spec3">13 MCP-инструментов · Без телеметрии</span>
+          </div>
+        </div>
+
+        <div class="install-or-divider"><span data-i18n="installOr">быстрый старт и настройка MCP</span></div>
+
+        <div class="install-card">
+          <div class="install-tabs" role="tablist" aria-label="Способы установки" data-i18n-aria="installTabsAria">
+            <button type="button" class="install-tab is-active" data-tab="install" role="tab" aria-selected="true" data-i18n="instTabBin">Установка бинаря</button>
+            <button type="button" class="install-tab" data-tab="mcp" role="tab" aria-selected="false" data-i18n="instTabMcp">ИИ-агент и MCP</button>
+            <button type="button" class="install-tab" data-tab="cli" role="tab" aria-selected="false" data-i18n="instTabCli">Примеры CLI</button>
+          </div>
+
+          <div class="install-pane is-active" data-pane="install" role="tabpanel">
+            <div class="code-block-wrap">
+              <div class="code-block-head">
+                <span class="code-block-lang" data-i18n="instHeadUnix">macOS / Linux · без зависимостей</span>
+                <button type="button" class="copy-btn" data-copy-target="code-unix" data-i18n="copyBtn">Копировать</button>
+              </div>
+              <pre class="code-block" id="code-unix">curl -fsSL https://raw.githubusercontent.com/twelve-months/yandex-wordstat-mcp/main/install.sh | sh</pre>
+            </div>
+            <div class="code-block-wrap">
+              <div class="code-block-head">
+                <span class="code-block-lang" data-i18n="instHeadWin">Windows · PowerShell</span>
+                <button type="button" class="copy-btn" data-copy-target="code-win" data-i18n="copyBtn">Копировать</button>
+              </div>
+              <pre class="code-block" id="code-win">irm https://raw.githubusercontent.com/twelve-months/yandex-wordstat-mcp/main/install.ps1 | iex</pre>
+            </div>
+            <div class="code-block-wrap">
+              <div class="code-block-head">
+                <span class="code-block-lang" data-i18n="instHeadAlt">mise / cargo · альтернатива</span>
+                <button type="button" class="copy-btn" data-copy-target="code-cargo" data-i18n="copyBtn">Копировать</button>
+              </div>
+              <pre class="code-block" id="code-cargo">mise use -g github:twelve-months/yandex-wordstat-mcp@latest
+# или сборка из исходников:
+cargo install --git https://github.com/twelve-months/yandex-wordstat-mcp.git --locked
+wordstat --help
+wordstat --lang en --help</pre>
+            </div>
+            <p class="install-note" data-i18n="cargoNote">Один бинарник закрывает и CLI, и все MCP-клиенты; повторный запуск установщика обновит его до свежего релиза. Архивы и SHA256SUMS.txt лежат в Releases.</p>
+          </div>
+
+          <div class="install-pane" data-pane="mcp" role="tabpanel">
+            <div class="code-block-wrap">
+              <div class="code-block-head">
+                <span class="code-block-lang">Prompt · автоустановка через ИИ-агента</span>
+                <button type="button" class="copy-btn" data-copy-target="code-ai" data-i18n="copyBtn">Копировать</button>
+              </div>
+              <pre class="code-block is-wrap" id="code-ai" data-i18n="aiPromptCode">Прочитай Раздел 0 в https://github.com/twelve-months/yandex-wordstat-mcp/blob/main/AGENTS.md: установи бинарник wordstat (через install.sh / install.ps1, mise или cargo), спроси WORDSTAT_API_KEY, WORDSTAT_FOLDER_ID (и опционально лимиты бюджета), подключи wordstat mcp в текущий клиент, спроси нужно ли добавить остальные найденные клиенты и проверь через wordstat doctor. Если позже попрошу удалить — выполни чек-лист удаления оттуда же.</pre>
+            </div>
+            <div class="code-block-wrap">
+              <div class="code-block-head">
+                <span class="code-block-lang">MCP · json (Claude · Grok Build · Antigravity (agy) · Codex · Qwen Code)</span>
+                <button type="button" class="copy-btn" data-copy-target="code-mcp" data-i18n="copyBtn">Копировать</button>
+              </div>
+              <pre class="code-block" id="code-mcp">{
+  "mcpServers": {
+    "yandex-wordstat": {
+      "command": "wordstat",
+      "args": ["mcp"],
+      "env": {
+        "WORDSTAT_API_KEY": "&lt;YOUR_YANDEX_SEARCH_API_KEY&gt;",
+        "WORDSTAT_FOLDER_ID": "&lt;YOUR_YANDEX_FOLDER_ID&gt;"
+      }
+    }
+  }
+}</pre>
+            </div>
+            <div class="code-block-wrap">
+              <div class="code-block-head">
+                <span class="code-block-lang">CLI · Claude Code / Codex CLI</span>
+                <button type="button" class="copy-btn" data-copy-target="code-claude" data-i18n="copyBtn">Копировать</button>
+              </div>
+              <pre class="code-block" id="code-claude">claude mcp add yandex-wordstat \
+  -e WORDSTAT_API_KEY="&lt;YOUR_API_KEY&gt;" \
+  -e WORDSTAT_FOLDER_ID="&lt;YOUR_FOLDER_ID&gt;" \
+  -- wordstat mcp
+
+# Codex CLI (~/.codex/config.toml):
+# [mcp_servers.yandex_wordstat]
+# command = "wordstat"
+# args = ["mcp"]
+
+# Локальный Streamable HTTP MCP (127.0.0.1, опционально):
+# wordstat mcp --http --port 8787</pre>
+            </div>
+            <p class="install-note" data-i18n="mcpNote">Отдайте верхний промпт своему ИИ-агенту — он сам установит бинарь, спросит ключи и настроит MCP. Либо скопируйте конфиг вручную: для Claude, Grok Build, Antigravity (<code>agy</code>), Codex и Qwen Code вызывается один и тот же <code>wordstat mcp</code>.</p>
+          </div>
+
+          <div class="install-pane" data-pane="cli" role="tabpanel">
+            <div class="code-block-wrap">
+              <div class="code-block-head">
+                <span class="code-block-lang">zsh · research &amp; export</span>
+                <button type="button" class="copy-btn" data-copy-target="code-cli" data-i18n="copyBtn">Копировать</button>
+              </div>
+              <pre class="code-block" id="code-cli">wordstat --dry-run report "кофемашина" --exact-check --devices-split --format table
+wordstat dynamics "кофемашина" --from -12m --svg trend.svg -o trend.json
+wordstat report "кофемашина" --exact-check --devices-split --html report.html
+wordstat exact "купить кофемашину" --strict-order --format table
+wordstat top "кофемашина" --dedupe-order --format table
+wordstat top --from-json queries.json -o batch.json
+wordstat compare "Philips" "DeLonghi" "Jura" --with-dynamics --with-exact --format table
+wordstat export "кофемашина" --out semantics.csv --minus-out minus.txt --format table</pre>
+            </div>
+            <p class="install-note" data-i18n="cliNote">Файлы из --out сразу получают UTF-8 BOM для Excel и Яндекс Директа; также работают --svg, печатный --html, пакетный --from-json и глобальный вывод -o.</p>
+          </div>
+
+          <details class="env-details">
+            <summary>
+              <span data-i18n="envSummary">Переменные окружения кэша, лимитов бюджета и языка (env)</span>
+              <svg class="env-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </summary>
+            <div class="env-details-body">
+              <div class="code-block-wrap">
+                <div class="code-block-head">
+                  <span class="code-block-lang">.env · optional</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-env" data-i18n="copyBtn">Копировать</button>
+                </div>
+                <pre class="code-block" id="code-env">WORDSTAT_LANG=ru                    # ru (default) or en for --help
+WORDSTAT_MAX_COST_RUB_PER_HOUR=20   # optional 1h spend cap in RUB (unset by default)
+WORDSTAT_MAX_COST_RUB_PER_DAY=100   # optional 24h spend cap in RUB (unset by default)
+WORDSTAT_CACHE_TTL_SEC=86400        # 24h SQLite cache for search responses
+WORDSTAT_REGIONS_TTL_SEC=604800     # 7d SQLite cache for getRegionsTree
+WORDSTAT_RPS=10                     # Sliding-window rate limit per second
+WORDSTAT_RPH=100                    # Sliding-window rate limit per hour
+WORDSTAT_RETRY_BILLED=false         # Never retry billed 5xx unless true
+HTTPS_PROXY=                        # Optional HTTP(S) proxy / NO_PROXY bypass</pre>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-divider">
+        <div class="footer-grid">
+          <div class="footer-brand-col">
+            <a class="footer-brand" href="./" data-scroll-top>
+              <svg class="brand-mark" width="19" height="19" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 13.4Q16.5 11.8 26 5.4" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"/><line x1="6" y1="22.2" x2="6" y2="26.4" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"/><line x1="16" y1="19.5" x2="16" y2="26.4" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"/><line x1="26" y1="14.2" x2="26" y2="26.4" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"/></svg>
+              <span>yandex-wordstat-mcp</span>
+            </a>
+            <p class="footer-tagline" data-i18n="footerTagline">Быстрый CLI и MCP-сервер на Rust для Яндекс Вордстата.</p>
+          </div>
+
+          <div class="footer-col">
+            <h3 data-i18n="ftColProd">Продукт</h3>
+            <ul>
+              <li><a data-release-link href="https://github.com/twelve-months/yandex-wordstat-mcp/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer" data-i18n="ctaDownload">Скачать релиз</a></li>
+              <li><a href="#scenarios" data-i18n="navScenarios">Сценарии</a></li>
+              <li><a href="#features" data-i18n="navFeatures">Возможности</a></li>
+              <li><a href="#benchmarks" data-i18n="navBench">Скорость</a></li>
+              <li><a href="#install" data-i18n="navInstall">Установка</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3 data-i18n="ftColComp">Сравнение</h3>
+            <ul>
+              <li><a href="#compare" data-jump-cmp="askads">vs askads (Node)</a></li>
+              <li><a href="#compare" data-jump-cmp="baltic">vs baltic-tea (Py)</a></li>
+              <li><a href="#compare" data-jump-cmp="cododel">vs cododel (Bun)</a></li>
+              <li><a href="#compare" data-jump-cmp="adam">vs 977ADAM (Go)</a></li>
+              <li><a href="#compare" data-jump-cmp="n1arko">vs N1arko (Py)</a></li>
+              <li><a href="#compare" data-jump-cmp="marketscore">vs marketscore (SaaS)</a></li>
+              <li><a href="#compare" data-jump-cmp="stufently">vs stufently (Node)</a></li>
+              <li><a href="#compare" data-jump-cmp="zai">vs zai-one (Py)</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3 data-i18n="ftColRes">Ресурсы</h3>
+            <ul>
+              <li><a href="#docs" data-i18n="navDocs">Документация</a></li>
+              <li><a href="#faq">FAQ</a></li>
+              <li><a href="https://github.com/twelve-months/yandex-wordstat-mcp/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">CHANGELOG.md</a></li>
+              <li><a href="https://github.com/twelve-months/yandex-wordstat-mcp/blob/main/SKILL.md" target="_blank" rel="noopener noreferrer">SKILL.md &amp; skills/</a></li>
+              <li><a href="https://github.com/twelve-months/yandex-wordstat-mcp/blob/main/AGENTS.md" target="_blank" rel="noopener noreferrer">AGENTS.md</a></li>
+              <li><a href="llms.txt">llms.txt</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3 data-i18n="ftColProj">Проект</h3>
+            <ul>
+              <li><a href="https://github.com/twelve-months/yandex-wordstat-mcp" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+              <li><a href="https://github.com/twelve-months/yandex-wordstat-mcp/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">PolyForm Strict 1.0.0</a></li>
+              <li><a href="https://github.com/twelve-months/yandex-wordstat-mcp/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener noreferrer">Code of Conduct</a></li>
+              <li><button type="button" data-set-lang="ru" aria-label="Русский">RU</button></li>
+              <li><button type="button" data-set-lang="en" aria-label="English">EN</button></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom" data-footer-meta>yandex-wordstat-mcp · PolyForm Strict 1.0.0 · v0.1.0</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js?v=21" defer></script>
+</body>
+</html>
